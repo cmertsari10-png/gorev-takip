@@ -1,0 +1,440 @@
+<h2>Ayarlar</h2>
+
+<div class="settings-container">
+  <!-- Sol Kenar Çubuğu (Sidebar) -->
+  <div class="settings-sidebar">
+    <button [class.active]="activeTab === 'general'" (click)="changeTab('general')">
+      <span class="material-symbols-rounded">settings</span> Genel Ayarlar
+    </button>
+    <button [class.active]="activeTab === 'categories'" (click)="changeTab('categories')">
+      <span class="material-symbols-rounded">category</span> Kategoriler
+    </button>
+    <button [class.active]="activeTab === 'priorities'" (click)="changeTab('priorities')">
+      <span class="material-symbols-rounded">flag</span> Öncelikler
+    </button>
+    <button [class.active]="activeTab === 'frequencies'" (click)="changeTab('frequencies')">
+      <span class="material-symbols-rounded">update</span> Zamanlamalar
+    </button>
+    <button [class.active]="activeTab === 'notifications'" (click)="changeTab('notifications')">
+      <span class="material-symbols-rounded">notifications</span> Bildirimler
+    </button>
+  </div>
+
+  <!-- Sağ İçerik Alanı -->
+  <div class="settings-content">
+    <!-- Genel Ayarlar Tab -->
+    <div *ngIf="activeTab === 'general'">
+      <h2>Genel Ayarlar</h2>
+      <div class="settings-card">
+        <div class="setting-row">
+          <label>Varsayılan Öncelik</label>
+          <select [(ngModel)]="defaultPriority">
+            <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name }}</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label>Karanlık Tema</label>
+          <div style="display: flex; align-items: center">
+            <label class="theme-switch">
+              <input type="checkbox" [checked]="isDarkMode" (change)="toggleTheme()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button (click)="save()">
+          <span class="material-symbols-rounded">save</span>
+          Kaydet
+        </button>
+        <p *ngIf="saved" class="saved-msg">
+          <span
+            class="material-symbols-rounded icon-small"
+            style="color: #2e7d32; vertical-align: middle"
+            >check_circle</span
+          >
+          Ayarlar kaydedildi!
+        </p>
+      </div>
+
+      <div class="settings-card" style="margin-top: 16px">
+        <h3 style="margin: 0 0 8px; font-size: 16px">Veri Yedekleme (JSON)</h3>
+        <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-secondary)">
+          Görev, alışkanlık, hedef ve ayarlarınızı JSON dosyası olarak dışa aktarabilir veya mevcut
+          bir yedekten geri yükleyebilirsiniz.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" (click)="exportBackupJson()">
+            <span class="material-symbols-rounded">download</span>
+            JSON Olarak Dışa Aktar
+          </button>
+          <button type="button" (click)="backupFileInput.click()">
+            <span class="material-symbols-rounded">upload</span>
+            JSON Yedekten İçe Aktar
+          </button>
+          <input
+            #backupFileInput
+            type="file"
+            accept=".json,application/json"
+            style="display: none"
+            (change)="onImportFileSelected($event)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Kategoriler Tab -->
+    <div *ngIf="activeTab === 'categories'">
+      <h2>Kategori Yönetimi</h2>
+      <div class="settings-card">
+        <!-- Add New Form -->
+        <div class="add-item-form">
+          <input [(ngModel)]="newItemName" placeholder="Yeni kategori adı *" />
+
+          <div class="color-picker-wrapper">
+            <label>Renk:</label>
+            <input [(ngModel)]="newItemColor" type="color" />
+          </div>
+
+          <button (click)="addItem('categories')">
+            <span class="material-symbols-rounded">add</span>
+            Ekle
+          </button>
+        </div>
+
+        <!-- Item List -->
+        <ul class="management-list" style="margin-top: 20px">
+          <li *ngFor="let item of categories">
+            <div class="item-info">
+              <span class="color-indicator" [style.backgroundColor]="item.color"></span>
+              <span class="item-name">{{ item.name }}</span>
+            </div>
+            <div class="item-actions">
+              <button class="edit-btn-small" (click)="editItem(item, 'category')">
+                <span class="material-symbols-rounded">edit</span>
+              </button>
+              <button class="delete-btn-small" (click)="deleteItem(item, 'categories')">
+                <span class="material-symbols-rounded">delete</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Öncelikler Tab -->
+    <div *ngIf="activeTab === 'priorities'">
+      <h2>Öncelik Yönetimi</h2>
+      <div class="settings-card">
+        <!-- Add New Form -->
+        <div class="add-item-form">
+          <input [(ngModel)]="newItemName" placeholder="Yeni öncelik adı *" />
+
+          <div class="color-picker-wrapper">
+            <label>Renk:</label>
+            <input [(ngModel)]="newItemColor" type="color" />
+          </div>
+
+          <button (click)="addItem('priorities')">
+            <span class="material-symbols-rounded">add</span>
+            Ekle
+          </button>
+        </div>
+
+        <!-- Item List -->
+        <ul class="management-list" style="margin-top: 20px">
+          <li *ngFor="let item of priorities">
+            <div class="item-info">
+              <span class="color-indicator" [style.backgroundColor]="item.color"></span>
+              <span class="item-name">{{ item.name }}</span>
+            </div>
+            <div class="item-actions">
+              <button class="edit-btn-small" (click)="editItem(item, 'priority')">
+                <span class="material-symbols-rounded">edit</span>
+              </button>
+              <button class="delete-btn-small" (click)="deleteItem(item, 'priorities')">
+                <span class="material-symbols-rounded">delete</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Zamanlamalar Tab -->
+    <div *ngIf="activeTab === 'frequencies'">
+      <h2>Alışkanlık Sıklığı Yönetimi</h2>
+      <div class="settings-card">
+        <!-- Add New Form -->
+        <div class="add-item-form">
+          <input [(ngModel)]="newItemName" placeholder="Yeni sıklık adı *" />
+
+          <div class="color-picker-wrapper">
+            <label>Gün Aralığı:</label>
+            <input
+              [(ngModel)]="newFrequencyInterval"
+              type="number"
+              min="1"
+              placeholder="Kaç günde bir? *"
+            />
+          </div>
+
+          <button (click)="addItem('frequencies')">
+            <span class="material-symbols-rounded">add</span>
+            Ekle
+          </button>
+        </div>
+
+        <!-- Item List -->
+        <ul class="management-list" style="margin-top: 20px">
+          <li *ngFor="let item of frequencies">
+            <div class="item-info">
+              <span
+                class="material-symbols-rounded"
+                style="color: var(--text-secondary); margin-right: 8px"
+                >schedule</span
+              >
+              <span class="item-name">{{ item.name }} ({{ item.daysInterval }} Günde 1)</span>
+            </div>
+            <div class="item-actions">
+              <button class="edit-btn-small" (click)="editItem(item, 'frequency')">
+                <span class="material-symbols-rounded">edit</span>
+              </button>
+              <button class="delete-btn-small" (click)="deleteItem(item, 'frequencies')">
+                <span class="material-symbols-rounded">delete</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bildirimler Tab -->
+    <div *ngIf="activeTab === 'notifications'">
+      <h2>Bildirim Yönetimi</h2>
+      <div class="settings-card">
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px">
+          <label style="font-weight: 600; font-size: 13px; color: var(--text-secondary)"
+            >Tarayıcı İzni Durumu</label
+          >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px;
+              padding: 12px;
+              background: var(--bg-color);
+              border-radius: 6px;
+              border: 1px solid var(--border-color);
+            "
+          >
+            <span style="font-weight: 500"> Tarayıcı İzni: {{ getPermissionText() }} </span>
+            <button
+              *ngIf="permissionState !== 'granted'"
+              (click)="requestPermission()"
+              class="save-btn"
+              style="padding: 6px 12px; font-size: 13px; margin: 0"
+            >
+              Bildirimleri Aktifleştir / İzin Ver
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 12px;
+            background: var(--bg-color);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+          "
+        >
+          <label for="globalSilenceToggle" style="font-weight: 500; cursor: pointer; margin: 0"
+            >Tüm Bildirimleri Sustur</label
+          >
+          <label class="theme-switch" style="margin: 0">
+            <input
+              id="globalSilenceToggle"
+              type="checkbox"
+              [checked]="globalNotificationsDisabled"
+              (change)="toggleGlobalSilence()"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 12px;
+            background: var(--bg-color);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+          "
+        >
+          <label for="notificationTimeInput" style="font-weight: 500; cursor: pointer; margin: 0"
+            >Bildirim Saati</label
+          >
+          <input
+            id="notificationTimeInput"
+            type="time"
+            [(ngModel)]="notificationTime"
+            (ngModelChange)="saveNotificationTime()"
+            style="
+              padding: 8px 12px;
+              border: 1px solid var(--border-color);
+              border-radius: 6px;
+              background: var(--input-bg);
+              color: var(--text-color);
+              max-width: 140px;
+              font-size: 14px;
+            "
+          />
+        </div>
+
+        <div
+          style="
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 6px;
+            border-left: 4px solid var(--focus-border);
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-top: 8px;
+          "
+        >
+          <span
+            class="material-symbols-rounded"
+            style="color: var(--focus-border); font-size: 18px; margin-top: 1px"
+            >info</span
+          >
+          <span
+            >Not: Bildirimlerin çalışması için uygulamanın tarayıcıda açık olması
+            gerekmektedir.</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nested Editing Modal -->
+<div class="modal-overlay nested-modal" *ngIf="editingItem" (click)="cancelEditItem()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">edit</span>
+        Öğeyi Düzenle
+      </h3>
+      <button class="close-header-btn" (click)="cancelEditItem()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Öğe Adı *</label>
+        <input [(ngModel)]="editingItem.name" placeholder="Öğe adı *" />
+      </div>
+      <div class="form-group" *ngIf="editingType !== 'frequency'">
+        <label>Renk</label>
+        <input [(ngModel)]="editingItem.color" type="color" />
+      </div>
+      <div class="form-group" *ngIf="editingType === 'frequency'">
+        <label>Gün Aralığı *</label>
+        <input
+          [(ngModel)]="editingItem.daysInterval"
+          type="number"
+          min="1"
+          placeholder="Kaç günde bir?"
+        />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelEditItem()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn" (click)="saveEditItem()">
+        <span class="material-symbols-rounded">save</span>
+        Kaydet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" *ngIf="confirmModal" (click)="closeConfirmModal()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        {{ confirmModal.title }}
+      </h3>
+      <button class="close-header-btn" (click)="closeConfirmModal()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>{{ confirmModal.message }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeConfirmModal()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn delete-confirm-btn" (click)="confirmModalAction()">
+        <span class="material-symbols-rounded">delete</span>
+        {{ confirmModal.confirmLabel }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Alert Modal -->
+<div class="modal-overlay" *ngIf="alertModal" (click)="closeAlertModal()">
+  <div class="modal-content confirm-modal alert-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span
+          class="material-symbols-rounded header-icon"
+          [style.color]="alertModal.variant === 'success' ? '#2e7d32' : '#e53935'"
+          >{{ alertModal.variant === 'success' ? 'check_circle' : 'warning' }}</span
+        >
+        {{ alertModal.title }}
+      </h3>
+      <button class="close-header-btn" (click)="closeAlertModal()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body text-center">
+      <span
+        class="material-symbols-rounded error-alert-icon"
+        [style.color]="alertModal.variant === 'success' ? '#2e7d32' : '#e53935'"
+        style="font-size: 48px; display: block; margin: 0 auto 12px"
+        >{{ alertModal.variant === 'success' ? 'check_circle' : 'warning' }}</span
+      >
+      <p
+        class="error-alert-message"
+        [style.color]="alertModal.variant === 'success' ? '#2e7d32' : '#e53935'"
+      >
+        {{ alertModal.message }}
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="save-btn" (click)="closeAlertModal()">Tamam</button>
+    </div>
+  </div>
+</div>

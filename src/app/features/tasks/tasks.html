@@ -1,0 +1,339 @@
+<h2>Görevler</h2>
+
+<div class="form-card">
+  <input [(ngModel)]="newTask.title" placeholder="Görev adı *" maxlength="35" />
+  <input [(ngModel)]="newTask.description" placeholder="Açıklama" maxlength="200" />
+  <div class="date-input-container">
+    <input
+      [(ngModel)]="newTask.dueDate"
+      type="date"
+      [min]="minDate"
+      [max]="maxDate"
+      #newDueDateInput
+    />
+    <p *ngIf="newTask.dueDate && !isValidDate(newTask.dueDate)" class="validation-error">
+      Geçersiz tarih! Yıl 2000-2099 arasında olmalıdır.
+    </p>
+  </div>
+  <select [(ngModel)]="newTask.priorityId">
+    <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name }}</option>
+  </select>
+  <select [(ngModel)]="newTask.categoryId">
+    <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+  </select>
+  <button
+    (click)="addTask(newDueDateInput.validity?.badInput)"
+    [disabled]="!newTask.title || (newTask.dueDate && !isValidDate(newTask.dueDate))"
+  >
+    <span class="material-symbols-rounded">add</span>
+    Ekle
+  </button>
+</div>
+
+<div class="upcoming-section" *ngIf="upcomingTasks.length > 0">
+  <h3>
+    <span class="material-symbols-rounded header-icon">schedule</span>
+    Yaklaşan Görevler (3 Gün veya Daha Az)
+  </h3>
+  <ul class="task-list upcoming-list">
+    <li
+      *ngFor="let task of upcomingTasks"
+      [class.done]="task.status === 'done'"
+      [class.editing]="editingTask && task.id === editingTask.id"
+      [class.completing]="completionService.isPending(task.id)"
+    >
+      <input
+        type="checkbox"
+        *ngIf="!completionService.isPending(task.id)"
+        [checked]="task.status === 'done'"
+        (change)="toggleStatus(task)"
+      />
+      <button
+        *ngIf="completionService.isPending(task.id)"
+        (click)="cancelCompletion(task)"
+        class="undo-btn icon-btn"
+        title="Geri Al"
+      >
+        <span class="material-symbols-rounded">undo</span>
+      </button>
+      <div class="task-info" (click)="selectTaskForEdit(task)" title="Düzenlemek için tıkla">
+        <span class="task-title">{{ task.title }}</span>
+        <p class="task-desc" *ngIf="task.description">{{ task.description }}</p>
+        <span class="task-meta">
+          <span
+            class="material-symbols-rounded icon-small"
+            [style.color]="getCategoryColor(task.categoryId)"
+          >
+            {{ getCategoryIcon(task.categoryId) }}
+          </span>
+          {{ getCategoryName(task.categoryId) }} &middot;
+          <span class="material-symbols-rounded icon-small">event</span>
+          {{ task.dueDate || 'Tarih Belirtilmedi' }}
+        </span>
+      </div>
+      <span class="badge" [style.backgroundColor]="getPriorityColor(task.priorityId)">
+        <span class="material-symbols-rounded icon-small">
+          {{ getPriorityIcon(task.priorityId) }}
+        </span>
+        {{ getPriorityName(task.priorityId) }}
+      </span>
+      <button
+        class="notify-btn"
+        [class.active]="task.notifyEnabled"
+        (click)="toggleNotification(task)"
+        title="Bildirim Ayarla"
+      >
+        <span class="material-symbols-rounded">
+          {{ task.notifyEnabled ? 'notifications_active' : 'notifications_off' }}
+        </span>
+      </button>
+      <button class="edit-btn" (click)="selectTaskForEdit(task)">
+        <span class="material-symbols-rounded">edit</span>
+        Düzenle
+      </button>
+      <button class="delete-btn" (click)="triggerDelete(task)">
+        <span class="material-symbols-rounded">delete</span>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<p *ngIf="tasks.length === 0" class="empty">Henüz görev yok. Yukarıdan ekleyin!</p>
+
+<div class="search-filter-bar" *ngIf="tasks.length > 0">
+  <div class="search-input-wrapper">
+    <span class="material-symbols-rounded search-icon">search</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilters()"
+      maxlength="50"
+      placeholder="Başlıkta veya isimde ara..."
+      class="search-input"
+    />
+  </div>
+
+  <select [(ngModel)]="filterStatus" (change)="applyFilters()">
+    <option value="all">Tüm Durumlar</option>
+    <option value="todo">Yapılacak</option>
+    <option value="doing">Yapılıyor</option>
+  </select>
+
+  <select [(ngModel)]="filterPriority" (change)="applyFilters()">
+    <option value="all">Tüm Öncelikler</option>
+    <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name }}</option>
+  </select>
+
+  <select [(ngModel)]="filterCategory" (change)="applyFilters()">
+    <option value="all">Tüm Kategoriler</option>
+    <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+  </select>
+
+  <input type="date" [(ngModel)]="filterDate" (ngModelChange)="applyFilters()" />
+
+  <select [(ngModel)]="sortBy" (change)="applyFilters()">
+    <option value="dueDate">Teslim Tarihi</option>
+    <option value="priority">Öncelik</option>
+    <option value="status">Durum</option>
+  </select>
+</div>
+
+<ul class="task-list" *ngIf="tasks.length > 0">
+  <li
+    *ngFor="let task of pagedTasks"
+    [class.done]="task.status === 'done'"
+    [class.editing]="editingTask && task.id === editingTask.id"
+    [class.completing]="completionService.isPending(task.id)"
+  >
+    <input
+      type="checkbox"
+      *ngIf="!completionService.isPending(task.id)"
+      [checked]="task.status === 'done'"
+      (change)="toggleStatus(task)"
+    />
+    <button
+      *ngIf="completionService.isPending(task.id)"
+      (click)="cancelCompletion(task)"
+      class="undo-btn icon-btn"
+      title="Geri Al"
+    >
+      <span class="material-symbols-rounded">undo</span>
+    </button>
+    <div class="task-info" (click)="selectTaskForEdit(task)" title="Düzenlemek için tıkla">
+      <span class="task-title">{{ task.title }}</span>
+      <p class="task-desc" *ngIf="task.description">{{ task.description }}</p>
+      <span class="task-meta">
+        <span
+          class="material-symbols-rounded icon-small"
+          [style.color]="getCategoryColor(task.categoryId)"
+        >
+          {{ getCategoryIcon(task.categoryId) }}
+        </span>
+        {{ getCategoryName(task.categoryId) }} &middot;
+        <span class="material-symbols-rounded icon-small">event</span>
+        {{ task.dueDate || 'Tarih Belirtilmedi' }}
+      </span>
+    </div>
+    <span class="badge" [style.backgroundColor]="getPriorityColor(task.priorityId)">
+      <span class="material-symbols-rounded icon-small">
+        {{ getPriorityIcon(task.priorityId) }}
+      </span>
+      {{ getPriorityName(task.priorityId) }}
+    </span>
+    <button
+      class="notify-btn"
+      [class.active]="task.notifyEnabled"
+      (click)="toggleNotification(task)"
+      title="Bildirim Ayarla"
+    >
+      <span class="material-symbols-rounded">
+        {{ task.notifyEnabled ? 'notifications_active' : 'notifications_off' }}
+      </span>
+    </button>
+    <button class="edit-btn" (click)="selectTaskForEdit(task)">
+      <span class="material-symbols-rounded">edit</span>
+      Düzenle
+    </button>
+    <button class="delete-btn" (click)="triggerDelete(task)">
+      <span class="material-symbols-rounded">delete</span>
+    </button>
+  </li>
+</ul>
+
+<div class="pagination-controls" *ngIf="filtered.length > pageSize">
+  <button [disabled]="currentPage === 1" (click)="changePage(-1)">Önceki</button>
+  <span>Sayfa {{ currentPage }} / {{ totalPages }}</span>
+  <button [disabled]="currentPage === totalPages" (click)="changePage(1)">Sonraki</button>
+</div>
+
+<!-- Modal Window for Task Editing -->
+<div class="modal-overlay" *ngIf="editingTask" (click)="cancelEdit()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">edit</span>
+        Görevi Düzenle
+      </h3>
+      <button class="close-header-btn" (click)="cancelEdit()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Görev Adı *</label>
+        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="35" />
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <textarea
+          [(ngModel)]="editingTask.description"
+          placeholder="Açıklama"
+          maxlength="200"
+        ></textarea>
+      </div>
+      <div class="form-group">
+        <label>Teslim Tarihi</label>
+        <input
+          [(ngModel)]="editingTask.dueDate"
+          type="date"
+          [min]="minDate"
+          [max]="maxDate"
+          #editDueDateInput
+        />
+        <p
+          *ngIf="editingTask.dueDate && !isValidDate(editingTask.dueDate)"
+          class="validation-error"
+        >
+          Geçersiz tarih! Yıl 2000-2099 arasında olmalıdır.
+        </p>
+      </div>
+      <div class="form-group">
+        <label>Durum</label>
+        <select [(ngModel)]="editingTask.status">
+          <option value="todo">Yapılacak</option>
+          <option value="doing">Yapılıyor</option>
+          <option value="done">Tamamlandı</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Öncelik</label>
+        <select [(ngModel)]="editingTask.priorityId">
+          <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select [(ngModel)]="editingTask.categoryId">
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelEdit()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button
+        class="save-btn"
+        (click)="updateTask(editDueDateInput.validity?.badInput)"
+        [disabled]="
+          !editingTask.title || (editingTask.dueDate && !isValidDate(editingTask.dueDate))
+        "
+      >
+        <span class="material-symbols-rounded">save</span>
+        Kaydet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Deletion Confirmation -->
+<div class="modal-overlay" *ngIf="taskToDelete" (click)="cancelMoveToTrash()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Görevi Sil
+      </h3>
+      <button class="close-header-btn" (click)="cancelMoveToTrash()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Bu görevi silmek istediğinize emin misiniz? Görev çöp kutusuna taşınacaktır.</p>
+      <strong class="task-to-delete-title">"{{ taskToDelete.title }}"</strong>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelMoveToTrash()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn delete-confirm-btn" (click)="confirmMoveToTrash()">
+        <span class="material-symbols-rounded">delete</span>
+        Evet, Sil
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Date Validation Error -->
+<div class="modal-overlay" *ngIf="showDateErrorModal" (click)="showDateErrorModal = false">
+  <div class="modal-content confirm-modal alert-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Geçersiz Tarih
+      </h3>
+      <button class="close-header-btn" (click)="showDateErrorModal = false">&times;</button>
+    </div>
+    <div class="modal-body text-center">
+      <span
+        class="material-symbols-rounded error-alert-icon"
+        style="color: #e53935; font-size: 48px; display: block; margin: 0 auto 12px"
+        >warning</span
+      >
+      <p class="error-alert-message">
+        Girdiğiniz tarih mevcut değil lütfen farklı bir tarih deneyiniz.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="save-btn" (click)="showDateErrorModal = false">Tamam</button>
+    </div>
+  </div>
+</div>

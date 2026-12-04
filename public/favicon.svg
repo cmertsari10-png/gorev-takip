@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bananaBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff176" />
+      <stop offset="55%" stop-color="#ffd54f" />
+      <stop offset="100%" stop-color="#f9a825" />
+    </linearGradient>
+    <linearGradient id="bananaShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f57f17" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#e65100" stop-opacity="0.45" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#3f51b5" />
+  <!-- Banana stem -->
+  <path
+    d="M44 13 C46 11, 50 11, 51 14 C51 16, 48 18, 46 19 Z"
+    fill="#6d4c41"
+  />
+  <!-- Main banana crescent -->
+  <path
+    d="M46 17 C51 29, 43 47, 25 51 C18 52, 13 50, 12 46 C12 43, 16 42, 21 41 C33 38, 40 28, 42 18 C43 16, 45 15, 46 17 Z"
+    fill="url(#bananaBody)"
+    stroke="#e65100"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <!-- Inner ridge highlight -->
+  <path
+    d="M43 22 C43 32, 35 42, 20 45"
+    fill="none"
+    stroke="#fffde7"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+  <!-- Lower shade curve -->
+  <path
+    d="M46 21 C49 32, 42 46, 25 50 C19 51, 15 49, 14 47 C24 47, 39 40, 46 21 Z"
+    fill="url(#bananaShade)"
+  />
+  <!-- Banana tip -->
+  <circle cx="13" cy="46" r="2.2" fill="#5d4037" />
+</svg>

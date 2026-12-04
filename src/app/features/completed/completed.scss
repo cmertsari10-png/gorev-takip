@@ -1,0 +1,24 @@
+@use '../tasks/tasks';
+
+.completed-timestamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #2e7d32; // a premium shade of green
+  font-weight: 500;
+  margin-top: 4px;
+  margin-bottom: 2px;
+
+  .material-symbols-rounded {
+    font-size: 15px;
+    vertical-align: middle;
+  }
+}
+
+// Ensure in dark theme the timestamp stands out nicely too
+body.dark-theme {
+  .completed-timestamp {
+    color: #81c784; // lighter green for dark theme
+  }
+}

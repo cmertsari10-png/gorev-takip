@@ -1,0 +1,374 @@
+<h2 style="display: flex; align-items: center; gap: 8px">
+  <span class="material-symbols-rounded" style="color: var(--focus-border); font-size: 32px"
+    >check_circle</span
+  >
+  Tamamlananlar Arşivi
+</h2>
+
+<div
+  class="search-filter-bar"
+  *ngIf="completedTasks.length > 0 || completedGoals.length > 0 || completedHabits.length > 0"
+>
+  <div class="search-input-wrapper">
+    <span class="material-symbols-rounded search-icon">search</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilters()"
+      maxlength="50"
+      placeholder="Başlıkta veya isimde ara..."
+      class="search-input"
+    />
+  </div>
+</div>
+
+<p
+  *ngIf="completedTasks.length === 0 && completedGoals.length === 0 && completedHabits.length === 0"
+  class="empty"
+>
+  Henüz tamamlanan bir veri yok. İşlerinizi tamamlamaya başlayın!
+</p>
+
+<!-- SECTION 1: COMPLETED TASKS -->
+<div class="archive-section" style="margin-top: 24px">
+  <h3
+    style="
+      font-size: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-color);
+    "
+  >
+    <span class="material-symbols-rounded" style="color: #4caf50">task_alt</span>
+    Tamamlanan Görevler
+  </h3>
+  <p
+    *ngIf="completedTasks.length > 0 && filteredCompletedTasks.length === 0"
+    class="empty"
+    style="margin-top: 10px"
+  >
+    Arama kriterlerine uygun tamamlanmış görev bulunamadı.
+  </p>
+  <p *ngIf="completedTasks.length === 0" class="empty" style="margin-top: 10px; text-align: left">
+    Henüz tamamlanan görev yok.
+  </p>
+
+  <ul class="task-list" *ngIf="filteredCompletedTasks.length > 0">
+    <li
+      *ngFor="let task of pagedCompletedTasks"
+      class="done"
+      [class.editing]="editingTask && task.id === editingTask.id"
+    >
+      <input type="checkbox" [checked]="true" (change)="toggleStatus(task)" />
+      <div class="task-info" (click)="selectTaskForEdit(task)" title="Düzenlemek için tıkla">
+        <span class="task-title">{{ task.title }}</span>
+        <p class="task-desc" *ngIf="task.description">{{ task.description }}</p>
+
+        <span class="completed-timestamp">
+          <span class="material-symbols-rounded icon-small">check_circle</span>
+          Tamamlanma: {{ formatCompletedAt(task.completedAt) }}
+        </span>
+
+        <span class="task-meta">
+          <span
+            class="material-symbols-rounded icon-small"
+            [style.color]="getCategoryColor(task.categoryId)"
+          >
+            {{ getCategoryIcon(task.categoryId) }}
+          </span>
+          {{ getCategoryName(task.categoryId) }} &middot;
+          <span class="material-symbols-rounded icon-small">event</span>
+          {{ task.dueDate || 'Tarih Belirtilmedi' }}
+        </span>
+      </div>
+      <span class="badge" [style.backgroundColor]="getPriorityColor(task.priorityId)">
+        <span class="material-symbols-rounded icon-small">
+          {{ getPriorityIcon(task.priorityId) }}
+        </span>
+        {{ getPriorityName(task.priorityId) }}
+      </span>
+      <button class="edit-btn" (click)="selectTaskForEdit(task)">
+        <span class="material-symbols-rounded">edit</span>
+        Düzenle
+      </button>
+      <button class="delete-btn" (click)="triggerDelete(task)">
+        <span class="material-symbols-rounded">delete</span>
+      </button>
+    </li>
+  </ul>
+
+  <div
+    class="pagination-controls"
+    *ngIf="filteredCompletedTasks.length > pageSize"
+    style="margin-top: 10px; margin-bottom: 20px"
+  >
+    <button [disabled]="tasksPage === 1" (click)="changePage('tasks', -1)">Önceki</button>
+    <span>Sayfa {{ tasksPage }} / {{ getTasksTotalPages() }}</span>
+    <button [disabled]="tasksPage === getTasksTotalPages()" (click)="changePage('tasks', 1)">
+      Sonraki
+    </button>
+  </div>
+</div>
+
+<hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0" />
+
+<!-- SECTION 2: COMPLETED GOALS -->
+<div class="archive-section">
+  <h3
+    style="
+      font-size: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-color);
+    "
+  >
+    <span class="material-symbols-rounded" style="color: #ff9800">flag</span>
+    Tamamlanan Hedefler
+  </h3>
+  <p
+    *ngIf="completedGoals.length > 0 && filteredCompletedGoals.length === 0"
+    class="empty"
+    style="margin-top: 10px"
+  >
+    Arama kriterlerine uygun tamamlanmış hedef bulunamadı.
+  </p>
+  <p *ngIf="completedGoals.length === 0" class="empty" style="margin-top: 10px; text-align: left">
+    Henüz tamamlanan hedef yok.
+  </p>
+
+  <ul class="task-list" *ngIf="filteredCompletedGoals.length > 0">
+    <li *ngFor="let goal of pagedCompletedGoals" class="done">
+      <div class="task-info">
+        <span
+          class="task-title"
+          style="text-decoration: line-through; color: var(--text-secondary)"
+          >{{ goal.title }}</span
+        >
+        <span class="completed-timestamp">
+          <span class="material-symbols-rounded icon-small">celebration</span>
+          Hedef Tamamlandı
+          <ng-container *ngIf="goal.statusNote"> &middot; {{ goal.statusNote }}</ng-container>
+        </span>
+        <span class="task-meta">
+          <span class="material-symbols-rounded icon-small">event</span>
+          Hedef tarih: {{ goal.targetDate || 'Belirtilmedi' }}
+        </span>
+      </div>
+    </li>
+  </ul>
+
+  <div
+    class="pagination-controls"
+    *ngIf="filteredCompletedGoals.length > pageSize"
+    style="margin-top: 10px; margin-bottom: 20px"
+  >
+    <button [disabled]="goalsPage === 1" (click)="changePage('goals', -1)">Önceki</button>
+    <span>Sayfa {{ goalsPage }} / {{ getGoalsTotalPages() }}</span>
+    <button [disabled]="goalsPage === getGoalsTotalPages()" (click)="changePage('goals', 1)">
+      Sonraki
+    </button>
+  </div>
+</div>
+
+<hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0" />
+
+<!-- SECTION 3: COMPLETED HABITS -->
+<div class="archive-section" style="margin-bottom: 30px">
+  <h3
+    style="
+      font-size: 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-color);
+    "
+  >
+    <span class="material-symbols-rounded" style="color: #2196f3">cached</span>
+    Tamamlanan Alışkanlıklar
+  </h3>
+  <p
+    *ngIf="completedHabits.length > 0 && filteredCompletedHabits.length === 0"
+    class="empty"
+    style="margin-top: 10px"
+  >
+    Arama kriterlerine uygun tamamlanmış alışkanlık bulunamadı.
+  </p>
+  <p *ngIf="completedHabits.length === 0" class="empty" style="margin-top: 10px; text-align: left">
+    Henüz tamamlanan alışkanlık yok.
+  </p>
+
+  <ul class="task-list" *ngIf="filteredCompletedHabits.length > 0">
+    <li *ngFor="let habit of pagedCompletedHabits" class="done">
+      <div class="task-info">
+        <span
+          class="task-title"
+          style="text-decoration: line-through; color: var(--text-secondary)"
+          >{{ habit.name }}</span
+        >
+        <span class="completed-timestamp">
+          <span class="material-symbols-rounded icon-small">check_circle</span>
+          Periyot Tamamlandı &middot; Başarı Oranı: %{{ getHabitRate(habit) }}
+        </span>
+        <span class="task-meta">
+          <span class="material-symbols-rounded icon-small">repeat</span>
+          Sıklık: {{ getFrequencyName(habit.frequency) }}
+        </span>
+      </div>
+    </li>
+  </ul>
+
+  <div
+    class="pagination-controls"
+    *ngIf="filteredCompletedHabits.length > pageSize"
+    style="margin-top: 10px"
+  >
+    <button [disabled]="habitsPage === 1" (click)="changePage('habits', -1)">Önceki</button>
+    <span>Sayfa {{ habitsPage }} / {{ getHabitsTotalPages() }}</span>
+    <button [disabled]="habitsPage === getHabitsTotalPages()" (click)="changePage('habits', 1)">
+      Sonraki
+    </button>
+  </div>
+</div>
+
+<!-- Modal Window for Task Editing -->
+<div class="modal-overlay" *ngIf="editingTask" (click)="cancelEdit()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">edit</span>
+        Görevi Düzenle
+      </h3>
+      <button class="close-header-btn" (click)="cancelEdit()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Görev Adı *</label>
+        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="35" />
+      </div>
+      <div class="form-group">
+        <label>Açıklama</label>
+        <textarea
+          [(ngModel)]="editingTask.description"
+          placeholder="Açıklama"
+          maxlength="200"
+        ></textarea>
+      </div>
+      <div class="form-group">
+        <label>Teslim Tarihi</label>
+        <input
+          [(ngModel)]="editingTask.dueDate"
+          type="date"
+          [min]="minDate"
+          [max]="maxDate"
+          #editDueDateInput
+        />
+        <p
+          *ngIf="editingTask.dueDate && !isValidDate(editingTask.dueDate)"
+          class="validation-error"
+        >
+          Geçersiz tarih! Yıl 2000-2099 arasında olmalıdır.
+        </p>
+      </div>
+      <div class="form-group">
+        <label>Durum</label>
+        <select [(ngModel)]="editingTask.status">
+          <option value="todo">Yapılacak</option>
+          <option value="doing">Yapılıyor</option>
+          <option value="done">Tamamlandı</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Öncelik</label>
+        <select [(ngModel)]="editingTask.priorityId">
+          <option *ngFor="let pri of priorities" [value]="pri.id">{{ pri.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select [(ngModel)]="editingTask.categoryId">
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelEdit()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button
+        class="save-btn"
+        (click)="updateTask(editDueDateInput.validity?.badInput)"
+        [disabled]="
+          !editingTask.title || (editingTask.dueDate && !isValidDate(editingTask.dueDate))
+        "
+      >
+        <span class="material-symbols-rounded">save</span>
+        Kaydet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Deletion Confirmation -->
+<div class="modal-overlay" *ngIf="taskToDelete" (click)="cancelMoveToTrash()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Görevi Sil
+      </h3>
+      <button class="close-header-btn" (click)="cancelMoveToTrash()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Bu görevi silmek istediğinize emin misiniz? Görev çöp kutusuna taşınacaktır.</p>
+      <strong class="task-to-delete-title">"{{ taskToDelete.title }}"</strong>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelMoveToTrash()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn delete-confirm-btn" (click)="confirmMoveToTrash()">
+        <span class="material-symbols-rounded">delete</span>
+        Evet, Sil
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Date Validation Error -->
+<div class="modal-overlay" *ngIf="showDateErrorModal" (click)="showDateErrorModal = false">
+  <div class="modal-content confirm-modal alert-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Geçersiz Tarih
+      </h3>
+      <button class="close-header-btn" (click)="showDateErrorModal = false">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body text-center">
+      <span
+        class="material-symbols-rounded"
+        style="color: #e53935; font-size: 48px; display: block; margin: 0 auto 12px"
+        >warning</span
+      >
+      <p class="error-alert-message">
+        Girdiğiniz tarih mevcut değil lütfen farklı bir tarih deneyiniz.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="save-btn" (click)="showDateErrorModal = false">Tamam</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,345 @@
+<h2>Hedefler</h2>
+
+<div class="form-card">
+  <input [(ngModel)]="newGoal.title" placeholder="Hedef adı *" />
+  <div class="date-input-container">
+    <input
+      [(ngModel)]="newGoal.targetDate"
+      type="date"
+      [min]="minDate"
+      [max]="maxDate"
+      #targetDateInput
+    />
+    <p
+      *ngIf="newGoal.targetDate && !isOptionalGoalDateValid(newGoal.targetDate)"
+      class="validation-error"
+    >
+      Geçersiz tarih! Yıl 2000-2099 arasında olmalıdır.
+    </p>
+  </div>
+  <button
+    (click)="addGoal(targetDateInput.validity?.badInput)"
+    [disabled]="
+      !newGoal.title || (newGoal.targetDate && !isOptionalGoalDateValid(newGoal.targetDate))
+    "
+  >
+    <span class="material-symbols-rounded">add</span>
+    Ekle
+  </button>
+</div>
+
+<div class="search-filter-bar" *ngIf="goals.length > 0">
+  <div class="search-input-wrapper">
+    <span class="material-symbols-rounded search-icon">search</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilters()"
+      maxlength="50"
+      placeholder="Başlıkta veya isimde ara..."
+      class="search-input"
+    />
+  </div>
+
+  <input type="date" [(ngModel)]="filterDate" (ngModelChange)="applyFilters()" />
+
+  <select [(ngModel)]="filterStatus" (change)="applyFilters()">
+    <option value="all">Tüm Durumlar</option>
+    <option value="completed">Tamamlananlar</option>
+    <option value="active">Devam Edenler</option>
+  </select>
+</div>
+
+<p *ngIf="goals.length === 0" class="empty">Henüz hedef yok!</p>
+<p *ngIf="goals.length > 0 && filteredGoals.length === 0" class="empty">
+  Arama kriterlerine uygun hedef bulunamadı.
+</p>
+
+<ul class="goal-list" *ngIf="filteredGoals.length > 0">
+  <li *ngFor="let goal of pagedGoals" [class.completing]="completionService.isPending(goal.id)">
+    <div class="goal-info" style="display: flex; flex-direction: column; width: 100%">
+      <span class="goal-title">{{ goal.title }}</span>
+      <span class="goal-meta">
+        Hedef tarih: {{ goal.targetDate || 'Belirtilmedi' }} &middot; İlerleme: %{{
+          goal.progress || 0
+        }}
+        <ng-container *ngIf="goal.isCompleted && goal.statusNote">
+          &middot; Durum: {{ goal.statusNote }}
+        </ng-container>
+      </span>
+      <input
+        type="range"
+        class="progress-slider"
+        min="0"
+        max="100"
+        [(ngModel)]="goal.progress"
+        (change)="onProgressChange(goal)"
+        [disabled]="goal.isCompleted || completionService.isPending(goal.id)"
+        [style.background]="
+          'linear-gradient(to right, var(--focus-border) ' +
+          (goal.progress || 0) +
+          '%, ' +
+          (isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)') +
+          ' ' +
+          (goal.progress || 0) +
+          '%)'
+        "
+      />
+    </div>
+    <div class="goal-actions" *ngIf="!goal.isCompleted">
+      <input
+        type="text"
+        *ngIf="!completionService.isPending(goal.id)"
+        class="status-note-input"
+        [(ngModel)]="goal.statusNote"
+        (change)="updateGoal(goal)"
+        placeholder="Durum notu (örn: Yapılıyor)"
+      />
+      <button
+        *ngIf="!completionService.isPending(goal.id)"
+        class="complete-btn"
+        (click)="markGoalCompleted(goal)"
+      >
+        <span class="material-symbols-rounded">check</span>
+        Tamamla
+      </button>
+      <button
+        *ngIf="completionService.isPending(goal.id)"
+        (click)="cancelUndoCompletion(goal)"
+        class="undo-btn"
+      >
+        <span class="material-symbols-rounded">undo</span> Geri Al
+      </button>
+    </div>
+    <span *ngIf="goal.isCompleted" class="completed-badge">
+      <span class="material-symbols-rounded icon-small">celebration</span>
+      Hedef Tamamlandı
+    </span>
+    <button
+      class="notify-btn"
+      [class.active]="goal.notifyEnabled"
+      (click)="toggleNotification(goal)"
+      title="Bildirim Ayarla"
+    >
+      <span class="material-symbols-rounded">
+        {{ goal.notifyEnabled ? 'notifications_active' : 'notifications_off' }}
+      </span>
+    </button>
+    <button class="edit-btn" (click)="openEditModal(goal)">
+      <span class="material-symbols-rounded">edit</span>
+    </button>
+    <button class="delete-btn" (click)="requestDeleteGoal(goal)">
+      <span class="material-symbols-rounded">delete</span>
+    </button>
+  </li>
+</ul>
+
+<div class="pagination-controls" *ngIf="filteredGoals.length > pageSize">
+  <button [disabled]="currentPage === 1" (click)="changePage(-1)">Önceki</button>
+  <span>Sayfa {{ currentPage }} / {{ totalPages }}</span>
+  <button [disabled]="currentPage === totalPages" (click)="changePage(1)">Sonraki</button>
+</div>
+
+<!-- Modal Window for Date Validation Error -->
+<div class="modal-overlay" *ngIf="showDateErrorModal" (click)="showDateErrorModal = false">
+  <div class="modal-content confirm-modal alert-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Geçersiz Tarih
+      </h3>
+      <button class="close-header-btn" (click)="showDateErrorModal = false">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body text-center">
+      <span
+        class="material-symbols-rounded"
+        style="color: #e53935; font-size: 48px; display: block; margin: 0 auto 12px"
+        >warning</span
+      >
+      <p class="error-alert-message">
+        Girdiğiniz tarih mevcut değil lütfen farklı bir tarih deneyiniz.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="save-btn" (click)="showDateErrorModal = false">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Goal Deletion Confirmation -->
+<div class="modal-overlay" *ngIf="goalToDelete" (click)="cancelDeleteGoal()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Hedefi Sil
+      </h3>
+      <button class="close-header-btn" (click)="cancelDeleteGoal()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Bu hedefi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+      <strong class="task-to-delete-title" style="display: block; margin-top: 8px; color: #c62828"
+        >"{{ goalToDelete.title }}"</strong
+      >
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelDeleteGoal()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn delete-confirm-btn" (click)="confirmDeleteGoal()">
+        <span class="material-symbols-rounded">delete_forever</span>
+        Evet, Sil
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Goal Editing -->
+<div class="modal-overlay" *ngIf="editingGoal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">edit</span>
+        Hedefi Düzenle
+      </h3>
+      <button class="close-header-btn" (click)="closeModal()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div
+        class="form-group"
+        style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px"
+      >
+        <label style="font-weight: 500; font-size: 13px">Hedef Adı *</label>
+        <input
+          [(ngModel)]="editingGoal.title"
+          placeholder="Hedef adı *"
+          style="
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--input-bg);
+            color: var(--text-color);
+          "
+        />
+      </div>
+      <div
+        class="form-group"
+        style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px"
+      >
+        <label style="font-weight: 500; font-size: 13px">Hedef Tarihi</label>
+        <input
+          [(ngModel)]="editingGoal.targetDate"
+          type="date"
+          [min]="minDate"
+          [max]="maxDate"
+          #editTargetDateInput
+          style="
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--input-bg);
+            color: var(--text-color);
+          "
+        />
+        <p
+          *ngIf="editingGoal.targetDate && !isOptionalGoalDateValid(editingGoal.targetDate)"
+          class="validation-error"
+          style="color: #e53935; font-size: 12px; margin-top: 4px"
+        >
+          Geçersiz tarih! Yıl 2000-2099 arasında olmalıdır.
+        </p>
+      </div>
+      <div
+        class="form-group"
+        style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px"
+      >
+        <label style="font-weight: 500; font-size: 13px">Durum Notu</label>
+        <input
+          [(ngModel)]="editingGoal.statusNote"
+          placeholder="Durum notu (örn: Yapılıyor)"
+          style="
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--input-bg);
+            color: var(--text-color);
+          "
+        />
+      </div>
+      <div
+        class="form-group"
+        style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px"
+      >
+        <label style="font-weight: 500; font-size: 13px"
+          >Hedef İlerlemesi (%{{ editingGoal.progress || 0 }})</label
+        >
+        <input
+          type="range"
+          min="0"
+          max="100"
+          [(ngModel)]="editingGoal.progress"
+          style="width: 100%; cursor: pointer"
+        />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeModal()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button
+        class="save-btn"
+        (click)="saveGoalEdit(editTargetDateInput.validity?.badInput)"
+        [disabled]="
+          !editingGoal.title ||
+          (editingGoal.targetDate && !isOptionalGoalDateValid(editingGoal.targetDate))
+        "
+      >
+        <span class="material-symbols-rounded">save</span>
+        Kaydet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Goal Completion Confirmation -->
+<div class="modal-overlay" *ngIf="goalToComplete" (click)="cancelSliderCompletion()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">help</span>
+        Hedefi Tamamla
+      </h3>
+      <button class="close-header-btn" (click)="cancelSliderCompletion()">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Hedefi tamamlandı olarak işaretlemek istediğinize emin misiniz?</p>
+      <strong class="task-to-delete-title" style="display: block; margin-top: 8px; color: #2e7d32"
+        >"{{ goalToComplete.title }}"</strong
+      >
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelSliderCompletion()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button
+        class="save-btn"
+        (click)="confirmSliderCompletion()"
+        style="background-color: #2e7d32 !important"
+      >
+        <span class="material-symbols-rounded">check_circle</span>
+        Evet, Tamamla
+      </button>
+    </div>
+  </div>
+</div>

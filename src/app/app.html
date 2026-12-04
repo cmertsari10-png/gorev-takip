@@ -1,0 +1,49 @@
+<nav class="navbar">
+  <div class="brand-container">
+    <span class="brand">
+      <span class="material-symbols-rounded brand-icon">checklist</span>
+      Görev Takip
+    </span>
+    <div class="theme-toggle-container">
+      <span class="sun-icon">
+        <span class="material-symbols-rounded">light_mode</span>
+      </span>
+      <label class="theme-switch">
+        <input type="checkbox" [checked]="isDarkMode" (change)="toggleTheme()" />
+        <span class="slider"></span>
+      </label>
+      <span class="moon-icon">
+        <span class="material-symbols-rounded">dark_mode</span>
+      </span>
+    </div>
+  </div>
+  <div class="links">
+    <a routerLink="/dashboard" routerLinkActive="active">
+      <span class="material-symbols-rounded">dashboard</span> Dashboard
+    </a>
+    <a routerLink="/tasks" routerLinkActive="active">
+      <span class="material-symbols-rounded">task</span> Görevler
+    </a>
+    <a routerLink="/completed" routerLinkActive="active">
+      <span class="material-symbols-rounded">check_circle</span> Tamamlananlar
+    </a>
+    <a routerLink="/habits" routerLinkActive="active">
+      <span class="material-symbols-rounded">history</span> Alışkanlıklar
+    </a>
+    <a routerLink="/goals" routerLinkActive="active">
+      <span class="material-symbols-rounded">track_changes</span> Hedefler
+    </a>
+    <a routerLink="/settings" routerLinkActive="active">
+      <span class="material-symbols-rounded">settings</span> Ayarlar
+    </a>
+    <a routerLink="/trash" routerLinkActive="active">
+      <span class="material-symbols-rounded">delete</span> Çöp Kutusu
+    </a>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="route-view" animate.enter="page-enter">
+    <router-outlet></router-outlet>
+  </div>
+</div>

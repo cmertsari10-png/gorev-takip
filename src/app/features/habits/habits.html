@@ -1,0 +1,199 @@
+<h2>Alışkanlıklar</h2>
+
+<div class="form-card">
+  <input [(ngModel)]="newHabit.name" placeholder="Alışkanlık adı *" />
+  <select [(ngModel)]="newHabit.frequency">
+    <option *ngFor="let freq of frequencies" [value]="freq.id">{{ freq.name }}</option>
+  </select>
+  <div class="target-input-container">
+    <input
+      [(ngModel)]="newHabit.targetPerPeriod"
+      type="number"
+      min="1"
+      placeholder="Hedeflenen Tekrar *"
+    />
+  </div>
+  <button
+    (click)="addHabit()"
+    [disabled]="!newHabit.name || !newHabit.targetPerPeriod || newHabit.targetPerPeriod < 1"
+  >
+    <span class="material-symbols-rounded">add</span>
+    Ekle
+  </button>
+</div>
+
+<div class="search-filter-bar" *ngIf="habits.length > 0">
+  <div class="search-input-wrapper">
+    <span class="material-symbols-rounded search-icon">search</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilters()"
+      maxlength="50"
+      placeholder="Başlıkta veya isimde ara..."
+      class="search-input"
+    />
+  </div>
+
+  <select [(ngModel)]="filterFrequency" (change)="applyFilters()">
+    <option value="all">Tüm Zamanlamalar</option>
+    <option *ngFor="let freq of frequencies" [value]="freq.id">{{ freq.name }}</option>
+  </select>
+</div>
+
+<p *ngIf="habits.length === 0" class="empty">Henüz alışkanlık yok!</p>
+<p *ngIf="habits.length > 0 && filteredHabits.length === 0" class="empty">
+  Arama kriterlerine uygun alışkanlık bulunamadı.
+</p>
+
+<ul class="habit-list" *ngIf="filteredHabits.length > 0">
+  <li
+    *ngFor="let habit of pagedHabits"
+    [class.period-done]="isPeriodCompleted(habit)"
+    [class.completing]="completionService.isPending(habit.id)"
+  >
+    <div class="habit-info">
+      <span class="habit-name">{{ habit.name }}</span>
+      <span class="habit-meta">
+        {{ getFrequencyName(habit.frequency) }} (Hedef: {{ habit.targetPerPeriod || 1 }} Kez)
+        &middot; Toplam {{ habit.completedDates.length }} kez tamamlandı &middot;
+        <span
+          class="material-symbols-rounded icon-small"
+          style="color: #fb8c00; vertical-align: text-bottom"
+          >local_fire_department</span
+        >
+        Seri: {{ getStreak(habit) }}
+      </span>
+
+      <!-- Period progress bar -->
+      <div class="period-progress-wrap" *ngIf="habit.targetPerPeriod && habit.targetPerPeriod > 1">
+        <span class="period-rate-label"
+          >Periyot İlerlemesi: {{ getCurrentPeriodCompletions(habit) }} /
+          {{ habit.targetPerPeriod }}</span
+        >
+        <div class="progress-bar period-bar" [class.complete]="isPeriodCompleted(habit)">
+          <div class="fill" [style.width.%]="getPeriodPercent(habit)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rate-container">
+      <span class="rate-label">Başarı (Aylık): %{{ getRate(habit) }}</span>
+      <div class="progress-bar">
+        <div class="fill" [style.width.%]="getRate(habit)"></div>
+      </div>
+    </div>
+    <ng-container *ngIf="!completionService.isPending(habit.id)">
+      <button (click)="markDone(habit)" [disabled]="isPeriodCompleted(habit)">
+        <span class="material-symbols-rounded">{{
+          isPeriodCompleted(habit) ? 'check' : 'done'
+        }}</span>
+        {{
+          isPeriodCompleted(habit)
+            ? 'Periyot Tamamlandı'
+            : getCurrentPeriodCompletions(habit) + ' / ' + (habit.targetPerPeriod || 1) + ' Yapıldı'
+        }}
+      </button>
+    </ng-container>
+    <button
+      *ngIf="completionService.isPending(habit.id)"
+      (click)="cancelCompletion(habit)"
+      class="undo-btn"
+    >
+      <span class="material-symbols-rounded">undo</span> Geri Al
+    </button>
+    <button class="edit-btn" (click)="openEditModal(habit)">
+      <span class="material-symbols-rounded">edit</span>
+    </button>
+    <button class="delete-btn" (click)="requestDeleteHabit(habit)">
+      <span class="material-symbols-rounded">delete</span>
+    </button>
+  </li>
+</ul>
+
+<div class="pagination-controls" *ngIf="filteredHabits.length > pageSize">
+  <button [disabled]="currentPage === 1" (click)="changePage(-1)">Önceki</button>
+  <span>Sayfa {{ currentPage }} / {{ totalPages }}</span>
+  <button [disabled]="currentPage === totalPages" (click)="changePage(1)">Sonraki</button>
+</div>
+
+<!-- Modal Window for Habit Editing -->
+<div class="modal-overlay" *ngIf="editingHabit" (click)="closeHabitModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon">edit</span>
+        Alışkanlığı Düzenle
+      </h3>
+      <button class="close-header-btn" (click)="closeHabitModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Alışkanlık Adı *</label>
+        <input [(ngModel)]="editingHabit.name" placeholder="Alışkanlık adı *" />
+      </div>
+      <div class="form-group">
+        <label>Sıklık *</label>
+        <select [(ngModel)]="editingHabit.frequency">
+          <option *ngFor="let freq of frequencies" [value]="freq.id">{{ freq.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Periyot Başına Hedeflenen Tekrar *</label>
+        <input
+          [(ngModel)]="editingHabit.targetPerPeriod"
+          type="number"
+          min="1"
+          placeholder="Hedeflenen Tekrar *"
+        />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeHabitModal()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button
+        class="save-btn"
+        (click)="saveHabitEdit()"
+        [disabled]="
+          !editingHabit.name || !editingHabit.targetPerPeriod || editingHabit.targetPerPeriod < 1
+        "
+      >
+        <span class="material-symbols-rounded">save</span>
+        Kaydet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Window for Habit Deletion Confirmation -->
+<div class="modal-overlay" *ngIf="habitToDelete" (click)="cancelDeleteHabit()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="material-symbols-rounded header-icon" style="color: #e53935">warning</span>
+        Alışkanlığı Sil
+      </h3>
+      <button class="close-header-btn" (click)="cancelDeleteHabit()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        Bu alışkanlığı kalıcı olarak silmek istediğinize emin misiniz? Buna ait tüm tamamlanma
+        geçmişi de silinecektir.
+      </p>
+      <strong class="task-to-delete-title" style="display: block; margin-top: 8px; color: #c62828"
+        >"{{ habitToDelete.name }}"</strong
+      >
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="cancelDeleteHabit()">
+        <span class="material-symbols-rounded">close</span>
+        İptal
+      </button>
+      <button class="save-btn delete-confirm-btn" (click)="confirmDeleteHabit()">
+        <span class="material-symbols-rounded">delete_forever</span>
+        Evet, Sil
+      </button>
+    </div>
+  </div>
+</div>
