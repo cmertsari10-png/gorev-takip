@@ -195,6 +195,36 @@ select {
   display: block;
 }
 
+.input-with-counter {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 120px;
+
+  input,
+  textarea {
+    width: 100%;
+  }
+}
+
+.char-counter {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: right;
+  margin-top: 4px;
+  line-height: 1;
+  user-select: none;
+
+  &.near-limit {
+    color: #ef6c00;
+  }
+
+  &.at-limit {
+    color: #e53935;
+    font-weight: 600;
+  }
+}
+
 /* Global Flexbox Info Containers min-width fix */
 .task-info,
 .habit-info,

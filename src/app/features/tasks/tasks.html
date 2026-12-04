@@ -1,8 +1,26 @@
 <h2>Görevler</h2>
 
 <div class="form-card">
-  <input [(ngModel)]="newTask.title" placeholder="Görev adı *" maxlength="80" />
-  <input [(ngModel)]="newTask.description" placeholder="Açıklama" maxlength="300" />
+  <div class="input-with-counter">
+    <input [(ngModel)]="newTask.title" placeholder="Görev adı *" maxlength="80" />
+    <span
+      class="char-counter"
+      [class.near-limit]="(newTask.title || '').length >= 72"
+      [class.at-limit]="(newTask.title || '').length >= 80"
+    >
+      {{ (newTask.title || '').length }} / 80
+    </span>
+  </div>
+  <div class="input-with-counter">
+    <input [(ngModel)]="newTask.description" placeholder="Açıklama" maxlength="300" />
+    <span
+      class="char-counter"
+      [class.near-limit]="(newTask.description || '').length >= 270"
+      [class.at-limit]="(newTask.description || '').length >= 300"
+    >
+      {{ (newTask.description || '').length }} / 300
+    </span>
+  </div>
   <div class="date-input-container">
     <input
       [(ngModel)]="newTask.dueDate"
@@ -220,6 +238,13 @@
       <div class="form-group">
         <label>Görev Adı *</label>
         <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="80" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.title || '').length >= 72"
+          [class.at-limit]="(editingTask.title || '').length >= 80"
+        >
+          {{ (editingTask.title || '').length }} / 80
+        </span>
       </div>
       <div class="form-group">
         <label>Açıklama</label>
@@ -228,6 +253,13 @@
           placeholder="Açıklama"
           maxlength="300"
         ></textarea>
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.description || '').length >= 270"
+          [class.at-limit]="(editingTask.description || '').length >= 300"
+        >
+          {{ (editingTask.description || '').length }} / 300
+        </span>
       </div>
       <div class="form-group">
         <label>Teslim Tarihi</label>

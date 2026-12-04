@@ -1,7 +1,16 @@
 <h2>Hedefler</h2>
 
 <div class="form-card">
-  <input [(ngModel)]="newGoal.title" placeholder="Hedef adı *" maxlength="80" />
+  <div class="input-with-counter">
+    <input [(ngModel)]="newGoal.title" placeholder="Hedef adı *" maxlength="80" />
+    <span
+      class="char-counter"
+      [class.near-limit]="(newGoal.title || '').length >= 72"
+      [class.at-limit]="(newGoal.title || '').length >= 80"
+    >
+      {{ (newGoal.title || '').length }} / 80
+    </span>
+  </div>
   <div class="date-input-container">
     <input
       [(ngModel)]="newGoal.targetDate"
@@ -230,6 +239,13 @@
             color: var(--text-color);
           "
         />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingGoal.title || '').length >= 72"
+          [class.at-limit]="(editingGoal.title || '').length >= 80"
+        >
+          {{ (editingGoal.title || '').length }} / 80
+        </span>
       </div>
       <div
         class="form-group"
@@ -275,6 +291,13 @@
             color: var(--text-color);
           "
         />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingGoal.statusNote || '').length >= 90"
+          [class.at-limit]="(editingGoal.statusNote || '').length >= 100"
+        >
+          {{ (editingGoal.statusNote || '').length }} / 100
+        </span>
       </div>
       <div
         class="form-group"

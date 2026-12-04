@@ -89,7 +89,16 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni kategori adı *" maxlength="40" />
+          <div class="input-with-counter">
+            <input [(ngModel)]="newItemName" placeholder="Yeni kategori adı *" maxlength="40" />
+            <span
+              class="char-counter"
+              [class.near-limit]="(newItemName || '').length >= 36"
+              [class.at-limit]="(newItemName || '').length >= 40"
+            >
+              {{ (newItemName || '').length }} / 40
+            </span>
+          </div>
 
           <div class="color-picker-wrapper">
             <label>Renk:</label>
@@ -128,7 +137,16 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni öncelik adı *" maxlength="40" />
+          <div class="input-with-counter">
+            <input [(ngModel)]="newItemName" placeholder="Yeni öncelik adı *" maxlength="40" />
+            <span
+              class="char-counter"
+              [class.near-limit]="(newItemName || '').length >= 36"
+              [class.at-limit]="(newItemName || '').length >= 40"
+            >
+              {{ (newItemName || '').length }} / 40
+            </span>
+          </div>
 
           <div class="color-picker-wrapper">
             <label>Renk:</label>
@@ -167,7 +185,16 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni sıklık adı *" maxlength="40" />
+          <div class="input-with-counter">
+            <input [(ngModel)]="newItemName" placeholder="Yeni sıklık adı *" maxlength="40" />
+            <span
+              class="char-counter"
+              [class.near-limit]="(newItemName || '').length >= 36"
+              [class.at-limit]="(newItemName || '').length >= 40"
+            >
+              {{ (newItemName || '').length }} / 40
+            </span>
+          </div>
 
           <div class="color-picker-wrapper">
             <label>Gün Aralığı:</label>
@@ -175,6 +202,7 @@
               [(ngModel)]="newFrequencyInterval"
               type="number"
               min="1"
+              max="365"
               placeholder="Kaç günde bir? *"
             />
           </div>
@@ -347,6 +375,13 @@
       <div class="form-group">
         <label>Öğe Adı *</label>
         <input [(ngModel)]="editingItem.name" placeholder="Öğe adı *" maxlength="40" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingItem.name || '').length >= 36"
+          [class.at-limit]="(editingItem.name || '').length >= 40"
+        >
+          {{ (editingItem.name || '').length }} / 40
+        </span>
       </div>
       <div class="form-group" *ngIf="editingType !== 'frequency'">
         <label>Renk</label>
@@ -358,6 +393,7 @@
           [(ngModel)]="editingItem.daysInterval"
           type="number"
           min="1"
+          max="365"
           placeholder="Kaç günde bir?"
         />
       </div>

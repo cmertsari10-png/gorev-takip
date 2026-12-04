@@ -250,15 +250,29 @@
     <div class="modal-body">
       <div class="form-group">
         <label>Görev Adı *</label>
-        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="35" />
+        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="80" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.title || '').length >= 72"
+          [class.at-limit]="(editingTask.title || '').length >= 80"
+        >
+          {{ (editingTask.title || '').length }} / 80
+        </span>
       </div>
       <div class="form-group">
         <label>Açıklama</label>
         <textarea
           [(ngModel)]="editingTask.description"
           placeholder="Açıklama"
-          maxlength="200"
+          maxlength="300"
         ></textarea>
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.description || '').length >= 270"
+          [class.at-limit]="(editingTask.description || '').length >= 300"
+        >
+          {{ (editingTask.description || '').length }} / 300
+        </span>
       </div>
       <div class="form-group">
         <label>Teslim Tarihi</label>

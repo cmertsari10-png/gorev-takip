@@ -390,6 +390,13 @@
       <div class="form-group">
         <label>Görev Adı *</label>
         <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="80" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.title || '').length >= 72"
+          [class.at-limit]="(editingTask.title || '').length >= 80"
+        >
+          {{ (editingTask.title || '').length }} / 80
+        </span>
       </div>
       <div class="form-group">
         <label>Açıklama</label>
@@ -398,6 +405,13 @@
           placeholder="Açıklama"
           maxlength="300"
         ></textarea>
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingTask.description || '').length >= 270"
+          [class.at-limit]="(editingTask.description || '').length >= 300"
+        >
+          {{ (editingTask.description || '').length }} / 300
+        </span>
       </div>
       <div class="form-group">
         <label>Teslim Tarihi</label>
@@ -522,6 +536,13 @@
       <div class="form-group">
         <label>Alışkanlık Adı *</label>
         <input [(ngModel)]="editingHabit.name" placeholder="Alışkanlık adı *" maxlength="80" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingHabit.name || '').length >= 72"
+          [class.at-limit]="(editingHabit.name || '').length >= 80"
+        >
+          {{ (editingHabit.name || '').length }} / 80
+        </span>
       </div>
       <div class="form-group">
         <label>Sıklık *</label>
@@ -535,6 +556,7 @@
           [(ngModel)]="editingHabit.targetPerPeriod"
           type="number"
           min="1"
+          max="100"
           placeholder="Hedeflenen Tekrar *"
         />
       </div>

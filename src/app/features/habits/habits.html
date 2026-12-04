@@ -1,7 +1,16 @@
 <h2>Alışkanlıklar</h2>
 
 <div class="form-card">
-  <input [(ngModel)]="newHabit.name" placeholder="Alışkanlık adı *" maxlength="80" />
+  <div class="input-with-counter">
+    <input [(ngModel)]="newHabit.name" placeholder="Alışkanlık adı *" maxlength="80" />
+    <span
+      class="char-counter"
+      [class.near-limit]="(newHabit.name || '').length >= 72"
+      [class.at-limit]="(newHabit.name || '').length >= 80"
+    >
+      {{ (newHabit.name || '').length }} / 80
+    </span>
+  </div>
   <select [(ngModel)]="newHabit.frequency">
     <option *ngFor="let freq of frequencies" [value]="freq.id">{{ freq.name }}</option>
   </select>
@@ -10,6 +19,7 @@
       [(ngModel)]="newHabit.targetPerPeriod"
       type="number"
       min="1"
+      max="100"
       placeholder="Hedeflenen Tekrar *"
     />
   </div>
@@ -130,6 +140,13 @@
       <div class="form-group">
         <label>Alışkanlık Adı *</label>
         <input [(ngModel)]="editingHabit.name" placeholder="Alışkanlık adı *" maxlength="80" />
+        <span
+          class="char-counter"
+          [class.near-limit]="(editingHabit.name || '').length >= 72"
+          [class.at-limit]="(editingHabit.name || '').length >= 80"
+        >
+          {{ (editingHabit.name || '').length }} / 80
+        </span>
       </div>
       <div class="form-group">
         <label>Sıklık *</label>
@@ -143,6 +160,7 @@
           [(ngModel)]="editingHabit.targetPerPeriod"
           type="number"
           min="1"
+          max="100"
           placeholder="Hedeflenen Tekrar *"
         />
       </div>
