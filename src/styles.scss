@@ -781,6 +781,16 @@ select {
   .habit-mini-list,
   .goal-mini-list {
     li {
+      flex-wrap: wrap !important;
+      align-items: center;
+
+      .task-info,
+      .habit-info,
+      .goal-info {
+        flex: 1 1 200px;
+        min-width: 0;
+      }
+
       .edit-btn,
       .delete-btn,
       .restore-btn {
