@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gorev-takip-v5';
+const CACHE_NAME = 'gorev-takip-v6';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -26,7 +26,13 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
     fetch(event.request).catch(() =>
-      caches.match(event.request).then((res) => res || caches.match('./index.html')),
+      caches.match(event.request).then((res) => {
+        if (res) return res;
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return Response.error();
+      }),
     ),
   );
 });
