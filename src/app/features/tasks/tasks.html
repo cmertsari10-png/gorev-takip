@@ -1,8 +1,8 @@
 <h2>Görevler</h2>
 
 <div class="form-card">
-  <input [(ngModel)]="newTask.title" placeholder="Görev adı *" maxlength="35" />
-  <input [(ngModel)]="newTask.description" placeholder="Açıklama" maxlength="200" />
+  <input [(ngModel)]="newTask.title" placeholder="Görev adı *" maxlength="80" />
+  <input [(ngModel)]="newTask.description" placeholder="Açıklama" maxlength="300" />
   <div class="date-input-container">
     <input
       [(ngModel)]="newTask.dueDate"
@@ -219,14 +219,14 @@
     <div class="modal-body">
       <div class="form-group">
         <label>Görev Adı *</label>
-        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="35" />
+        <input [(ngModel)]="editingTask.title" placeholder="Görev adı *" maxlength="80" />
       </div>
       <div class="form-group">
         <label>Açıklama</label>
         <textarea
           [(ngModel)]="editingTask.description"
           placeholder="Açıklama"
-          maxlength="200"
+          maxlength="300"
         ></textarea>
       </div>
       <div class="form-group">

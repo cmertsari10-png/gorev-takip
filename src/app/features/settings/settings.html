@@ -89,7 +89,7 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni kategori adı *" />
+          <input [(ngModel)]="newItemName" placeholder="Yeni kategori adı *" maxlength="40" />
 
           <div class="color-picker-wrapper">
             <label>Renk:</label>
@@ -128,7 +128,7 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni öncelik adı *" />
+          <input [(ngModel)]="newItemName" placeholder="Yeni öncelik adı *" maxlength="40" />
 
           <div class="color-picker-wrapper">
             <label>Renk:</label>
@@ -167,7 +167,7 @@
       <div class="settings-card">
         <!-- Add New Form -->
         <div class="add-item-form">
-          <input [(ngModel)]="newItemName" placeholder="Yeni sıklık adı *" />
+          <input [(ngModel)]="newItemName" placeholder="Yeni sıklık adı *" maxlength="40" />
 
           <div class="color-picker-wrapper">
             <label>Gün Aralığı:</label>
@@ -346,7 +346,7 @@
     <div class="modal-body">
       <div class="form-group">
         <label>Öğe Adı *</label>
-        <input [(ngModel)]="editingItem.name" placeholder="Öğe adı *" />
+        <input [(ngModel)]="editingItem.name" placeholder="Öğe adı *" maxlength="40" />
       </div>
       <div class="form-group" *ngIf="editingType !== 'frequency'">
         <label>Renk</label>

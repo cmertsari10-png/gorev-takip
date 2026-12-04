@@ -201,20 +201,52 @@ select {
 .goal-info,
 .item-info {
   min-width: 0;
+  max-width: 100%;
+}
+
+.task-list li,
+.habit-list li,
+.goal-list li,
+.habit-mini-list li,
+.goal-mini-list li,
+.completed-task-list li {
+  max-width: 100%;
+  overflow: hidden;
+
+  > button,
+  > .badge,
+  > .completed-badge,
+  > .goal-actions,
+  > .habit-actions,
+  > .rate-container {
+    flex-shrink: 0;
+  }
 }
 
 /* Global Word-Wrap and Text Wrap Rules */
+.task-title,
 .task-desc,
+.habit-name,
+.goal-title,
+.task-to-delete-title,
+.modal-body p,
+.modal-body strong,
 .task-list p,
 .task-list span,
 .habit-list p,
 .habit-list span,
 .goal-list p,
 .goal-list span,
+.habit-mini-list p,
+.habit-mini-list span,
+.goal-mini-list p,
+.goal-mini-list span,
+.completed-task-list p,
+.completed-task-list span,
 .item-info p,
 .item-info span {
   white-space: normal !important;
-  overflow-wrap: break-word !important;
+  overflow-wrap: anywhere !important;
   word-wrap: break-word !important;
   word-break: break-word !important;
 }

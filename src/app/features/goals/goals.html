@@ -1,7 +1,7 @@
 <h2>Hedefler</h2>
 
 <div class="form-card">
-  <input [(ngModel)]="newGoal.title" placeholder="Hedef adı *" />
+  <input [(ngModel)]="newGoal.title" placeholder="Hedef adı *" maxlength="80" />
   <div class="date-input-container">
     <input
       [(ngModel)]="newGoal.targetDate"
@@ -57,7 +57,7 @@
 
 <ul class="goal-list" *ngIf="filteredGoals.length > 0">
   <li *ngFor="let goal of pagedGoals" [class.completing]="completionService.isPending(goal.id)">
-    <div class="goal-info" style="display: flex; flex-direction: column; width: 100%">
+    <div class="goal-info" style="display: flex; flex-direction: column; flex: 1; min-width: 0">
       <span class="goal-title">{{ goal.title }}</span>
       <span class="goal-meta">
         Hedef tarih: {{ goal.targetDate || 'Belirtilmedi' }} &middot; İlerleme: %{{
@@ -94,6 +94,7 @@
         [(ngModel)]="goal.statusNote"
         (change)="updateGoal(goal)"
         placeholder="Durum notu (örn: Yapılıyor)"
+        maxlength="100"
       />
       <button
         *ngIf="!completionService.isPending(goal.id)"
@@ -220,6 +221,7 @@
         <input
           [(ngModel)]="editingGoal.title"
           placeholder="Hedef adı *"
+          maxlength="80"
           style="
             padding: 8px;
             border: 1px solid var(--border-color);
@@ -264,6 +266,7 @@
         <input
           [(ngModel)]="editingGoal.statusNote"
           placeholder="Durum notu (örn: Yapılıyor)"
+          maxlength="100"
           style="
             padding: 8px;
             border: 1px solid var(--border-color);

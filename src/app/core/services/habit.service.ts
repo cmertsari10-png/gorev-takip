@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Habit } from '../models/habit.model';
 import { FrequencyService } from './frequency.service';
 import { parseCompletedAt, toLocalDateString } from '../../shared/utils/date.utils';
+import { clampText, MAX_TITLE_LENGTH, safeStorageSet } from '../../shared/utils/text-limits';
 
 @Injectable({ providedIn: 'root' })
 export class HabitService {
@@ -126,20 +127,28 @@ export class HabitService {
     return JSON.parse(localStorage.getItem(this.key) || '[]');
   }
 
+  private sanitizeHabit(habit: Habit): Habit {
+    return {
+      ...habit,
+      name: clampText(habit.name, MAX_TITLE_LENGTH),
+    };
+  }
+
   add(habit: Habit): void {
     const habits = this.getAll();
-    habits.push(habit);
-    localStorage.setItem(this.key, JSON.stringify(habits));
+    habits.push(this.sanitizeHabit(habit));
+    safeStorageSet(this.key, JSON.stringify(habits));
   }
 
   update(updated: Habit): void {
-    const habits = this.getAll().map((h) => (h.id === updated.id ? updated : h));
-    localStorage.setItem(this.key, JSON.stringify(habits));
+    const sanitized = this.sanitizeHabit(updated);
+    const habits = this.getAll().map((h) => (h.id === sanitized.id ? sanitized : h));
+    safeStorageSet(this.key, JSON.stringify(habits));
   }
 
   delete(id: string): void {
     const habits = this.getAll().filter((h) => h.id !== id);
-    localStorage.setItem(this.key, JSON.stringify(habits));
+    safeStorageSet(this.key, JSON.stringify(habits));
   }
 
   isFrequencyInUse(frequencyId: string): boolean {

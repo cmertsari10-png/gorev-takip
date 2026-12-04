@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Task } from '../models/task.model';
 import { migrateCompletedAtToIso } from '../../shared/utils/date.utils';
+import {
+  clampText,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_TITLE_LENGTH,
+  safeStorageSet,
+} from '../../shared/utils/text-limits';
 import { CategoryService } from './category.service';
 import { PriorityService } from './priority.service';
 
@@ -133,8 +139,16 @@ export class TaskService {
     return this.readRawFromStorage();
   }
 
+  private sanitizeTask(task: Task): Task {
+    return {
+      ...task,
+      title: clampText(task.title, MAX_TITLE_LENGTH),
+      description: clampText(task.description, MAX_DESCRIPTION_LENGTH),
+    };
+  }
+
   private writeAllToStorage(tasks: Task[]): void {
-    localStorage.setItem(this.key, JSON.stringify(tasks));
+    safeStorageSet(this.key, JSON.stringify(tasks));
   }
 
   getAll(): Task[] {
@@ -147,12 +161,13 @@ export class TaskService {
 
   add(task: Task): void {
     const tasks = this.readAllFromStorage();
-    tasks.push(task);
+    tasks.push(this.sanitizeTask(task));
     this.writeAllToStorage(tasks);
   }
 
   update(updated: Task): void {
-    const tasks = this.readAllFromStorage().map((t) => (t.id === updated.id ? updated : t));
+    const sanitized = this.sanitizeTask(updated);
+    const tasks = this.readAllFromStorage().map((t) => (t.id === sanitized.id ? sanitized : t));
     this.writeAllToStorage(tasks);
   }
 
