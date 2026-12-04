@@ -1,12 +1,13 @@
 .form-card {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   background: var(--card-bg);
-  padding: 16px;
-  border-radius: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg, 20px);
   margin-bottom: 20px;
-  box-shadow: 0 1px 4px var(--shadow-color);
+  border: 1px solid var(--list-border);
+  box-shadow: 0 8px 24px var(--shadow-color);
 
   input, select, button, .target-input-container {
     flex: 1;
@@ -26,11 +27,11 @@
   gap: 12px;
   background: var(--card-bg);
   color: var(--text-color);
-  padding: 14px 16px;
-  border-radius: 8px;
-  margin-bottom: 8px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md, 14px);
+  margin-bottom: 10px;
   border: 1px solid var(--list-border);
-  box-shadow: 0 1px 3px var(--shadow-color);
+  box-shadow: 0 4px 14px var(--shadow-color);
   transition: all 0.2s ease;
 
   &.period-done {
@@ -60,15 +61,15 @@
 
     .period-bar {
       background: var(--border-color);
-      border-radius: 4px;
-      height: 6px;
+      border-radius: var(--radius-pill, 999px);
+      height: 7px;
       width: 120px;
       overflow: hidden;
 
       .fill {
         height: 100%;
         background: #fb8c00;
-        border-radius: 4px;
+        border-radius: var(--radius-pill, 999px);
         transition: width 0.4s ease;
       }
 

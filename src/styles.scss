@@ -1,49 +1,54 @@
 :root {
-  --bg-color: #f0f2f5;
-  --text-color: #222222;
-  --text-secondary: #555555;
+  --bg-color: #f3fbfa;
+  --text-color: #163033;
+  --text-secondary: #537074;
   --card-bg: #ffffff;
-  --nav-bg: #3f51b5;
-  --border-color: #cccccc;
+  --nav-bg: #0abab5;
+  --border-color: #cde8e6;
   --input-bg: #ffffff;
-  --shadow-color: rgba(0, 0, 0, 0.08);
-  --list-border: #eef0f2;
-  --list-bg-hover: #f1f3f9;
-  --focus-border: #3f51b5;
-  --upcoming-bg: #fff9c4;
-  --upcoming-border: #fbc02d;
-  --upcoming-title: #f57f17;
-  --today-bg: #e8f5e9;
-  --today-border: #a5d6a7;
+  --shadow-color: rgba(10, 130, 126, 0.09);
+  --list-border: #e5f4f3;
+  --list-bg-hover: #e8f8f7;
+  --focus-border: #0abab5;
+  --upcoming-bg: #fffbe6;
+  --upcoming-border: #f5c84c;
+  --upcoming-title: #b87a00;
+  --today-bg: #e6f9f5;
+  --today-border: #6bd4c8;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
 
   color-scheme: light;
   --scrollbar-track-color: var(--bg-color);
-  --scrollbar-thumb-color: #888;
-  --scrollbar-thumb-hover-color: #555;
+  --scrollbar-thumb-color: #81d8d0;
+  --scrollbar-thumb-hover-color: #0abab5;
 }
 
 body.dark-theme {
-  --bg-color: #121214;
-  --text-color: #e0e0e6;
-  --text-secondary: #aaaaaa;
-  --card-bg: #1e1e24;
-  --nav-bg: #2b2b36;
-  --border-color: #44444c;
-  --input-bg: #2d2d37;
-  --shadow-color: rgba(0, 0, 0, 0.3);
-  --list-border: #32323f;
-  --list-bg-hover: #272733;
-  --focus-border: #7586ec;
+  --bg-color: #101718;
+  --text-color: #e4f1f0;
+  --text-secondary: #98b4b2;
+  --card-bg: #182325;
+  --nav-bg: #132c2e;
+  --border-color: #294144;
+  --input-bg: #1e2d30;
+  --shadow-color: rgba(0, 0, 0, 0.35);
+  --list-border: #223538;
+  --list-bg-hover: #1d3134;
+  --focus-border: #4fd1c5;
   --upcoming-bg: #2c2718;
   --upcoming-border: #d4a017;
   --upcoming-title: #ffd54f;
-  --today-bg: #182c1e;
-  --today-border: #2e7d32;
+  --today-bg: #142c29;
+  --today-border: #2d8a7e;
 
   color-scheme: dark;
   --scrollbar-track-color: var(--bg-color);
-  --scrollbar-thumb-color: #555;
-  --scrollbar-thumb-hover-color: #888;
+  --scrollbar-thumb-color: #2f5558;
+  --scrollbar-thumb-hover-color: #4fd1c5;
 
   input[type='date']::-webkit-calendar-picker-indicator {
     filter: invert(1);
@@ -67,11 +72,11 @@ h2,
 h3,
 a {
   transition:
-    background-color 2s ease,
-    color 2s ease,
-    border-color 2s ease,
-    box-shadow 2s ease,
-    background 2s ease;
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease;
 }
 
 * {
@@ -113,26 +118,31 @@ ul {
 }
 
 button {
-  padding: 6px 14px;
+  padding: 8px 16px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 10px);
   cursor: pointer;
   background: var(--focus-border);
   color: white;
   font-size: 14px;
+  font-weight: 500;
   transition:
-    background-color 2s ease,
-    background 0.2s;
+    background-color 0.25s ease,
+    transform 0.15s ease,
+    filter 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 
   &:hover {
-    filter: brightness(0.9);
+    filter: brightness(0.93);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
   }
   &:disabled {
-    background: #555;
+    background: #8aa3a1;
     cursor: not-allowed;
     opacity: 0.6;
   }
@@ -140,16 +150,17 @@ button {
 
 input,
 select {
-  padding: 7px 10px;
+  padding: 9px 14px;
   border: 1px solid var(--border-color);
   background: var(--input-bg);
   color: var(--text-color);
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 10px);
   font-size: 14px;
 
   &:focus {
     outline: none;
     border-color: var(--focus-border);
+    box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
   }
 }
 
@@ -239,11 +250,12 @@ select {
 .modal-content {
   background: var(--card-bg, white);
   color: var(--text-color);
-  border-radius: 12px;
+  border-radius: var(--radius-lg, 20px);
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
-  box-shadow: 0 10px 25px var(--shadow-color);
+  box-shadow: 0 18px 42px var(--shadow-color);
+  border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -302,17 +314,18 @@ select {
     input,
     select,
     textarea {
-      padding: 8px 12px;
+      padding: 10px 14px;
       border: 1px solid var(--border-color);
       background: var(--input-bg);
       color: var(--text-color);
-      border-radius: 6px;
+      border-radius: var(--radius-sm, 10px);
       font-size: 14px;
       width: 100%;
       box-sizing: border-box;
 
       &:focus {
         border-color: var(--focus-border);
+        box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
         outline: none;
       }
     }
@@ -333,10 +346,10 @@ select {
     background: var(--bg-color);
 
     button {
-      padding: 8px 16px;
+      padding: 9px 18px;
       font-weight: 500;
       border: none;
-      border-radius: 4px;
+      border-radius: var(--radius-sm, 10px);
       cursor: pointer;
 
       &.save-btn {
@@ -393,9 +406,9 @@ select {
   padding: 10px 0;
 
   button {
-    padding: 6px 12px;
-    border-radius: 6px;
-    background: var(--nav-bg, #3f51b5);
+    padding: 7px 16px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--nav-bg, #0abab5);
     color: white;
     font-weight: 500;
     border: none;
@@ -425,20 +438,20 @@ select {
 
 .status-note-input {
   max-width: 180px;
-  padding: 6px 10px;
+  padding: 7px 12px;
   font-size: 13px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color, #e0e0e0);
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--border-color, #cde8e6);
   background: var(--bg-color, #fff);
-  color: var(--text-color, #333);
+  color: var(--text-color, #163033);
   outline: none;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 
   &:focus {
-    border-color: var(--focus-border, #3f51b5);
-    box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.1);
+    border-color: var(--focus-border, #0abab5);
+    box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
   }
 }
 
@@ -446,18 +459,18 @@ select {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 12px;
+  padding: 7px 14px;
   font-size: 13px;
   font-weight: 500;
   color: white;
-  background: #43a047;
+  background: #2e9e7e;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm, 10px);
   cursor: pointer;
   transition: background 0.2s;
 
   &:hover {
-    background: #388e3c;
+    background: #248569;
   }
 
   .material-symbols-rounded {
@@ -496,32 +509,38 @@ select {
     flex: 1;
     min-width: 200px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 9px 14px;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 14px);
     background: var(--input-bg);
     color: var(--text-color);
     outline: none;
-    transition: border-color 0.2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
 
     &:focus {
       border-color: var(--focus-border);
+      box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
     }
   }
 
   select,
   input[type='date'] {
-    padding: 8px;
+    padding: 9px 12px;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 14px);
     background: var(--input-bg);
     color: var(--text-color);
     outline: none;
-    transition: border-color 0.2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
     cursor: pointer;
 
     &:focus {
       border-color: var(--focus-border);
+      box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
     }
   }
 }
@@ -530,7 +549,7 @@ select {
   background: var(--list-bg-hover);
   border: 1px solid var(--border-color);
   padding: 6px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 10px);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -579,11 +598,11 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-pill, 999px);
   cursor: pointer;
   border: none;
   font-size: 13px;
-  padding: 6px 12px;
+  padding: 6px 14px;
 
   &.icon-btn {
     padding: 4px;

@@ -31,7 +31,7 @@ export class SettingsComponent implements OnInit {
   editingItem: any | null = null;
   editingType: 'category' | 'priority' | 'frequency' | null = null;
   newItemName = '';
-  newItemColor = '#3f51b5';
+  newItemColor = '#0abab5';
   newFrequencyInterval = 1;
   categories: Category[] = [];
   priorities: Priority[] = [];
@@ -186,7 +186,7 @@ export class SettingsComponent implements OnInit {
     }
 
     this.newItemName = '';
-    this.newItemColor = '#3f51b5';
+    this.newItemColor = '#0abab5';
     this.newFrequencyInterval = 1;
     this.loadLists();
   }

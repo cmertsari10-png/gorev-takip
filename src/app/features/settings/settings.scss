@@ -13,9 +13,9 @@
   gap: 8px;
   background: var(--card-bg, #ffffff);
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg, 20px);
   flex-shrink: 0;
-  box-shadow: 0 4px 12px var(--shadow-color);
+  box-shadow: 0 8px 24px var(--shadow-color);
   border: 1px solid var(--border-color);
 
   button {
@@ -25,9 +25,9 @@
     padding: 12px 16px;
     border: none;
     background: transparent;
-    color: var(--text-color, #222222);
+    color: var(--text-color, #163033);
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: var(--radius-md, 14px);
     text-align: left;
     font-size: 15px;
     font-weight: 500;
@@ -52,7 +52,7 @@
     }
 
     &.active {
-      background: #5c6bc0; /* Premium Indigo highlight color */
+      background: var(--focus-border, #0abab5);
       color: #ffffff !important;
 
       .material-symbols-rounded {
@@ -66,9 +66,9 @@
   flex: 1;
   background: var(--card-bg, #ffffff);
   padding: 32px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg, 20px);
   width: 100%;
-  box-shadow: 0 4px 12px var(--shadow-color);
+  box-shadow: 0 8px 24px var(--shadow-color);
   border: 1px solid var(--border-color);
   min-height: 500px;
 
@@ -412,7 +412,7 @@
   }
 
   input:checked + .slider {
-    background: linear-gradient(135deg, #3f51b5, #9c27b0);
+    background: linear-gradient(135deg, #0abab5, #0f766e);
   }
 
   input:checked + .slider::before {

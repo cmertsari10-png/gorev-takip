@@ -13,11 +13,12 @@
 
 .card {
   background: var(--card-bg);
-  border-radius: 10px;
-  padding: 20px;
+  border-radius: var(--radius-lg, 20px);
+  padding: 22px;
   min-width: 220px;
   flex: 1;
-  box-shadow: 0 2px 8px var(--shadow-color);
+  box-shadow: 0 8px 24px var(--shadow-color);
+  border: 1px solid var(--list-border);
   display: flex;
   gap: 16px;
   align-items: center;
@@ -45,14 +46,14 @@
 
 .progress-bar {
   background: var(--border-color);
-  border-radius: 4px;
-  height: 6px;
+  border-radius: var(--radius-pill, 999px);
+  height: 7px;
   overflow: hidden;
 
   .fill {
     height: 100%;
     background: var(--focus-border);
-    border-radius: 4px;
+    border-radius: var(--radius-pill, 999px);
     transition: width 0.4s ease;
   }
 }
@@ -83,8 +84,9 @@
   margin-top: 30px;
   background: var(--card-bg);
   padding: 24px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px var(--shadow-color);
+  border-radius: var(--radius-lg, 20px);
+  border: 1px solid var(--list-border);
+  box-shadow: 0 8px 24px var(--shadow-color);
 
   h3 {
     margin: 0 0 16px;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gorev-takip-v3';
+const CACHE_NAME = 'gorev-takip-v4';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
