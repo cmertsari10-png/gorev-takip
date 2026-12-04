@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +58,7 @@ export class SettingsComponent implements OnInit {
     private storageSyncService: StorageSyncService,
     private backupService: BackupService,
     private themeService: ThemeService,
+    private cdr: ChangeDetectorRef,
   ) {
     this.storageSyncService
       .onKeys([
@@ -427,6 +428,15 @@ export class SettingsComponent implements OnInit {
       const text = typeof reader.result === 'string' ? reader.result : '';
       this.importBackupJson(text);
       input.value = '';
+      this.cdr.detectChanges();
+    };
+    reader.onerror = () => {
+      this.alertModal = {
+        title: 'İçe Aktarma Hatası',
+        message: 'Seçilen dosya okunamadı.',
+      };
+      input.value = '';
+      this.cdr.detectChanges();
     };
     reader.readAsText(file);
   }
