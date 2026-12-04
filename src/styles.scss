@@ -28,27 +28,27 @@
 }
 
 body.dark-theme {
-  --bg-color: #101718;
-  --text-color: #e4f1f0;
-  --text-secondary: #98b4b2;
-  --card-bg: #182325;
-  --nav-bg: #132c2e;
-  --border-color: #294144;
-  --input-bg: #1e2d30;
+  --bg-color: #111614;
+  --text-color: #e4f0ea;
+  --text-secondary: #98b0a5;
+  --card-bg: #19211e;
+  --nav-bg: #3f7d63;
+  --border-color: #2b3c35;
+  --input-bg: #1f2b26;
   --shadow-color: rgba(0, 0, 0, 0.35);
-  --list-border: #223538;
-  --list-bg-hover: #1d3134;
-  --focus-border: #4fd1c5;
+  --list-border: #24332d;
+  --list-bg-hover: #21312b;
+  --focus-border: #3f7d63;
   --upcoming-bg: #2c2718;
   --upcoming-border: #d4a017;
   --upcoming-title: #ffd54f;
-  --today-bg: #142c29;
-  --today-border: #2d8a7e;
+  --today-bg: #172b22;
+  --today-border: #3f7d63;
 
   color-scheme: dark;
   --scrollbar-track-color: var(--bg-color);
-  --scrollbar-thumb-color: #2f5558;
-  --scrollbar-thumb-hover-color: #4fd1c5;
+  --scrollbar-thumb-color: #2e4a3e;
+  --scrollbar-thumb-hover-color: #3f7d63;
 
   input[type='date']::-webkit-calendar-picker-indicator {
     filter: invert(1);
