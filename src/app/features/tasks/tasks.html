@@ -55,7 +55,7 @@
   </h3>
   <ul class="task-list upcoming-list">
     <li
-      *ngFor="let task of upcomingTasks"
+      *ngFor="let task of pagedUpcomingTasks"
       [class.done]="task.status === 'done'"
       [class.editing]="editingTask && task.id === editingTask.id"
       [class.completing]="completionService.isPending(task.id)"
@@ -114,6 +114,13 @@
       </button>
     </li>
   </ul>
+  <div class="pagination-controls" *ngIf="upcomingTasks.length > pageSize">
+    <button [disabled]="upcomingCurrentPage === 1" (click)="changeUpcomingPage(-1)">Önceki</button>
+    <span>Sayfa {{ upcomingCurrentPage }} / {{ upcomingTotalPages }}</span>
+    <button [disabled]="upcomingCurrentPage === upcomingTotalPages" (click)="changeUpcomingPage(1)">
+      Sonraki
+    </button>
+  </div>
 </div>
 
 <p *ngIf="tasks.length === 0" class="empty">Henüz görev yok. Yukarıdan ekleyin!</p>
@@ -218,10 +225,28 @@
   </li>
 </ul>
 
-<div class="pagination-controls" *ngIf="filtered.length > pageSize">
-  <button [disabled]="currentPage === 1" (click)="changePage(-1)">Önceki</button>
-  <span>Sayfa {{ currentPage }} / {{ totalPages }}</span>
-  <button [disabled]="currentPage === totalPages" (click)="changePage(1)">Sonraki</button>
+<div class="pagination-controls" *ngIf="filtered.length > 0">
+  <label class="page-size-selector">
+    <span>Sayfa başına:</span>
+    <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+      <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+    </select>
+  </label>
+  <button
+    *ngIf="filtered.length > pageSize"
+    [disabled]="currentPage === 1"
+    (click)="changePage(-1)"
+  >
+    Önceki
+  </button>
+  <span *ngIf="filtered.length > pageSize">Sayfa {{ currentPage }} / {{ totalPages }}</span>
+  <button
+    *ngIf="filtered.length > pageSize"
+    [disabled]="currentPage === totalPages"
+    (click)="changePage(1)"
+  >
+    Sonraki
+  </button>
 </div>
 
 <!-- Modal Window for Task Editing -->

@@ -69,9 +69,9 @@ describe('TasksComponent', () => {
     expect(taskService.getAll().length).toBe(0);
   });
 
-  it('should truncate title to 35 chars and description to 200 chars when adding a task', () => {
-    const longTitle = 'a'.repeat(50);
-    const longDesc = 'b'.repeat(250);
+  it('should truncate title to 80 chars and description to 300 chars when adding a task', () => {
+    const longTitle = 'a'.repeat(100);
+    const longDesc = 'b'.repeat(350);
     component.newTask = {
       title: longTitle,
       description: longDesc,
@@ -83,10 +83,10 @@ describe('TasksComponent', () => {
 
     const tasks = taskService.getAll();
     expect(tasks.length).toBe(1);
-    expect(tasks[0].title.length).toBe(35);
-    expect(tasks[0].title).toBe('a'.repeat(35));
-    expect(tasks[0].description.length).toBe(200);
-    expect(tasks[0].description).toBe('b'.repeat(200));
+    expect(tasks[0].title.length).toBe(80);
+    expect(tasks[0].title).toBe('a'.repeat(80));
+    expect(tasks[0].description.length).toBe(300);
+    expect(tasks[0].description).toBe('b'.repeat(300));
   });
 
   it('should validate date correctly', () => {
@@ -272,15 +272,15 @@ describe('TasksComponent', () => {
     component.load();
 
     component.selectTaskForEdit(task);
-    component.editingTask!.title = 'a'.repeat(50);
-    component.editingTask!.description = 'b'.repeat(250);
+    component.editingTask!.title = 'a'.repeat(100);
+    component.editingTask!.description = 'b'.repeat(350);
     component.updateTask();
 
     const tasks = taskService.getAll();
-    expect(tasks[0].title.length).toBe(35);
-    expect(tasks[0].title).toBe('a'.repeat(35));
-    expect(tasks[0].description!.length).toBe(200);
-    expect(tasks[0].description).toBe('b'.repeat(200));
+    expect(tasks[0].title.length).toBe(80);
+    expect(tasks[0].title).toBe('a'.repeat(80));
+    expect(tasks[0].description!.length).toBe(300);
+    expect(tasks[0].description).toBe('b'.repeat(300));
   });
 
   it('should identify upcoming tasks correctly', () => {

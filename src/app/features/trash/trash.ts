@@ -7,6 +7,7 @@ import { TaskService } from '../../core/services/task.service';
 import { CategoryService } from '../../core/services/category.service';
 import { PriorityService } from '../../core/services/priority.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
+import { PaginationService } from '../../core/services/pagination.service';
 import { Category } from '../../core/models/category.model';
 import { Priority } from '../../core/models/priority.model';
 import {
@@ -30,15 +31,17 @@ export class TrashComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly priorityService = inject(PriorityService);
   private readonly storageSyncService = inject(StorageSyncService);
+  private readonly paginationService = inject(PaginationService);
 
   constructor() {
     this.storageSyncService
-      .onKeys(['tasks', 'categories', 'priorities'])
+      .onKeys(['tasks', 'categories', 'priorities', 'pageSize'])
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.load());
   }
 
-  readonly pageSize = 10;
+  readonly pageSizeOptions = this.paginationService.options;
+  readonly pageSize = this.paginationService.pageSize;
   readonly trashedTasks = signal<Task[]>([]);
   readonly categories = signal<Category[]>([]);
   readonly priorities = signal<Priority[]>([]);
@@ -58,16 +61,21 @@ export class TrashComponent implements OnInit {
   });
 
   readonly totalPages = computed(
-    () => Math.ceil(this.filteredTrashedTasks().length / this.pageSize) || 1,
+    () => Math.ceil(this.filteredTrashedTasks().length / this.pageSize()) || 1,
   );
 
   readonly pagedTrashedTasks = computed(() => {
     const safePage = Math.min(this.currentPage(), this.totalPages());
     return this.filteredTrashedTasks().slice(
-      (safePage - 1) * this.pageSize,
-      safePage * this.pageSize,
+      (safePage - 1) * this.pageSize(),
+      safePage * this.pageSize(),
     );
   });
+
+  onPageSizeChange(newSize: number): void {
+    this.paginationService.setPageSize(newSize);
+    this.currentPage.set(1);
+  }
 
   ngOnInit(): void {
     this.load();

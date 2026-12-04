@@ -8,6 +8,7 @@ import { FrequencyService } from '../../core/services/frequency.service';
 import { Frequency } from '../../core/models/frequency.model';
 import { CompletionService } from '../../core/services/completion.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
+import { PaginationService } from '../../core/services/pagination.service';
 
 @Component({
   selector: 'app-habits',
@@ -24,6 +25,7 @@ export class HabitsComponent implements OnInit {
   frequencies: Frequency[] = [];
   editingHabit: Habit | null = null;
   pageSize = 10;
+  readonly pageSizeOptions: readonly number[];
   currentPage = 1;
   pagedHabits: Habit[] = [];
   searchTerm = '';
@@ -36,14 +38,24 @@ export class HabitsComponent implements OnInit {
     private frequencyService: FrequencyService,
     public completionService: CompletionService,
     private storageSyncService: StorageSyncService,
+    private paginationService: PaginationService,
   ) {
+    this.pageSizeOptions = this.paginationService.options;
+    this.pageSize = this.paginationService.getPageSize();
     this.storageSyncService
-      .onKeys(['habits', 'frequencies'])
+      .onKeys(['habits', 'frequencies', 'pageSize'])
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
+        this.pageSize = this.paginationService.getPageSize();
         this.frequencies = this.frequencyService.getAll();
         this.load();
       });
+  }
+
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = this.paginationService.setPageSize(newSize);
+    this.currentPage = 1;
+    this.filterList();
   }
 
   // --- Lifecycle Hooks ---

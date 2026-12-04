@@ -144,10 +144,28 @@
   </li>
 </ul>
 
-<div class="pagination-controls" *ngIf="filteredGoals.length > pageSize">
-  <button [disabled]="currentPage === 1" (click)="changePage(-1)">Önceki</button>
-  <span>Sayfa {{ currentPage }} / {{ totalPages }}</span>
-  <button [disabled]="currentPage === totalPages" (click)="changePage(1)">Sonraki</button>
+<div class="pagination-controls" *ngIf="filteredGoals.length > 0">
+  <label class="page-size-selector">
+    <span>Sayfa başına:</span>
+    <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+      <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+    </select>
+  </label>
+  <button
+    *ngIf="filteredGoals.length > pageSize"
+    [disabled]="currentPage === 1"
+    (click)="changePage(-1)"
+  >
+    Önceki
+  </button>
+  <span *ngIf="filteredGoals.length > pageSize">Sayfa {{ currentPage }} / {{ totalPages }}</span>
+  <button
+    *ngIf="filteredGoals.length > pageSize"
+    [disabled]="currentPage === totalPages"
+    (click)="changePage(1)"
+  >
+    Sonraki
+  </button>
 </div>
 
 <!-- Modal Window for Date Validation Error -->

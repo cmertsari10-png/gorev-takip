@@ -463,9 +463,26 @@ select {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   margin-top: 16px;
   padding: 10px 0;
+
+  .page-size-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+
+    select {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm, 10px);
+      font-size: 13px;
+      min-width: 68px;
+      cursor: pointer;
+    }
+  }
 
   button {
     padding: 7px 16px;

@@ -82,13 +82,21 @@
       }
     </ul>
 
-    @if (filteredTrashedTasks().length > pageSize) {
-      <div class="pagination-controls">
+    <div class="pagination-controls">
+      <label class="page-size-selector">
+        <span>Sayfa başına:</span>
+        <select [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
+          @for (size of pageSizeOptions; track size) {
+            <option [ngValue]="size">{{ size }}</option>
+          }
+        </select>
+      </label>
+      @if (filteredTrashedTasks().length > pageSize()) {
         <button [disabled]="currentPage() === 1" (click)="changePage(-1)">Önceki</button>
         <span>Sayfa {{ currentPage() }} / {{ totalPages() }}</span>
         <button [disabled]="currentPage() === totalPages()" (click)="changePage(1)">Sonraki</button>
-      </div>
-    }
+      }
+    </div>
   }
 }
 

@@ -9,6 +9,8 @@ import { PriorityService } from '../../core/services/priority.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { CompletionService } from '../../core/services/completion.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
+import { PaginationService } from '../../core/services/pagination.service';
+import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../../shared/utils/text-limits';
 import { Category } from '../../core/models/category.model';
 import { Priority } from '../../core/models/priority.model';
 import { isValidDate, MAX_DATE_VALUE, MIN_DATE_VALUE } from '../../shared/utils/date.utils';
@@ -45,8 +47,11 @@ export class TasksComponent implements OnInit {
   taskToDelete: Task | null = null;
   showDateErrorModal = false;
   pageSize = 10;
+  readonly pageSizeOptions: readonly number[];
   currentPage = 1;
   pagedTasks: Task[] = [];
+  upcomingCurrentPage = 1;
+  pagedUpcomingTasks: Task[] = [];
   categories: Category[] = [];
   priorities: Priority[] = [];
   readonly minDate = MIN_DATE_VALUE;
@@ -59,11 +64,17 @@ export class TasksComponent implements OnInit {
     private notificationService: NotificationService,
     public completionService: CompletionService,
     private storageSyncService: StorageSyncService,
+    private paginationService: PaginationService,
   ) {
+    this.pageSizeOptions = this.paginationService.options;
+    this.pageSize = this.paginationService.getPageSize();
     this.storageSyncService
-      .onKeys(['tasks', 'categories', 'priorities', 'defaultPriority'])
+      .onKeys(['tasks', 'categories', 'priorities', 'defaultPriority', 'pageSize'])
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.load());
+      .subscribe(() => {
+        this.pageSize = this.paginationService.getPageSize();
+        this.load();
+      });
   }
 
   // --- Lifecycle Hooks ---
@@ -186,13 +197,41 @@ export class TasksComponent implements OnInit {
     );
   }
 
+  updateUpcomingPagination(): void {
+    const totalPages = Math.ceil(this.upcomingTasks.length / this.pageSize) || 1;
+    if (this.upcomingCurrentPage > totalPages) {
+      this.upcomingCurrentPage = totalPages;
+    }
+    this.pagedUpcomingTasks = this.upcomingTasks.slice(
+      (this.upcomingCurrentPage - 1) * this.pageSize,
+      this.upcomingCurrentPage * this.pageSize,
+    );
+  }
+
   changePage(delta: number): void {
     this.currentPage += delta;
     this.updatePagination();
   }
 
+  changeUpcomingPage(delta: number): void {
+    this.upcomingCurrentPage += delta;
+    this.updateUpcomingPagination();
+  }
+
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = this.paginationService.setPageSize(newSize);
+    this.currentPage = 1;
+    this.upcomingCurrentPage = 1;
+    this.updatePagination();
+    this.updateUpcomingPagination();
+  }
+
   get totalPages(): number {
     return Math.ceil(this.filtered.length / this.pageSize) || 1;
+  }
+
+  get upcomingTotalPages(): number {
+    return Math.ceil(this.upcomingTasks.length / this.pageSize) || 1;
   }
 
   getPriorityName(id: string): string {
@@ -238,6 +277,7 @@ export class TasksComponent implements OnInit {
         return diffDays <= 3;
       })
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    this.updateUpcomingPagination();
   }
 
   isValidDate(dateString: string | undefined): boolean {
@@ -257,12 +297,12 @@ export class TasksComponent implements OnInit {
 
     // Force character limits for safety
     let title = this.newTask.title.trim();
-    if (title.length > 35) {
-      title = title.substring(0, 35);
+    if (title.length > MAX_TITLE_LENGTH) {
+      title = title.substring(0, MAX_TITLE_LENGTH);
     }
     let description = (this.newTask.description || '').trim();
-    if (description.length > 200) {
-      description = description.substring(0, 200);
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+      description = description.substring(0, MAX_DESCRIPTION_LENGTH);
     }
 
     const task: Task = {
@@ -292,11 +332,17 @@ export class TasksComponent implements OnInit {
 
     // Force character limits for safety
     this.editingTask.title = this.editingTask.title.trim();
-    if (this.editingTask.title.length > 35) {
-      this.editingTask.title = this.editingTask.title.substring(0, 35);
+    if (this.editingTask.title.length > MAX_TITLE_LENGTH) {
+      this.editingTask.title = this.editingTask.title.substring(0, MAX_TITLE_LENGTH);
     }
-    if (this.editingTask.description && this.editingTask.description.length > 200) {
-      this.editingTask.description = this.editingTask.description.substring(0, 200);
+    if (
+      this.editingTask.description &&
+      this.editingTask.description.length > MAX_DESCRIPTION_LENGTH
+    ) {
+      this.editingTask.description = this.editingTask.description.substring(
+        0,
+        MAX_DESCRIPTION_LENGTH,
+      );
     }
 
     // Handle completedAt timestamp

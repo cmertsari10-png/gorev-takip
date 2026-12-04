@@ -17,6 +17,7 @@ import { Frequency } from '../../core/models/frequency.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { CompletionService } from '../../core/services/completion.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
+import { PaginationService } from '../../core/services/pagination.service';
 import {
   formatCompletedTime,
   isCompletedToday,
@@ -64,6 +65,7 @@ export class DashboardComponent implements OnInit {
   filteredGoals: Goal[] = [];
   filteredTodayCompletedTasks: Task[] = [];
   pageSize = 10;
+  readonly pageSizeOptions: readonly number[];
   tasksPage = 1;
   habitsPage = 1;
   goalsPage = 1;
@@ -87,11 +89,26 @@ export class DashboardComponent implements OnInit {
     private notificationService: NotificationService,
     public completionService: CompletionService,
     private storageSyncService: StorageSyncService,
+    private paginationService: PaginationService,
   ) {
+    this.pageSizeOptions = this.paginationService.options;
+    this.pageSize = this.paginationService.getPageSize();
     this.storageSyncService
-      .onKeys(['tasks', 'habits', 'goals', 'categories', 'priorities', 'frequencies'])
+      .onKeys(['tasks', 'habits', 'goals', 'categories', 'priorities', 'frequencies', 'pageSize'])
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.loadDashboardData());
+      .subscribe(() => {
+        this.pageSize = this.paginationService.getPageSize();
+        this.loadDashboardData();
+      });
+  }
+
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = this.paginationService.setPageSize(newSize);
+    this.tasksPage = 1;
+    this.habitsPage = 1;
+    this.goalsPage = 1;
+    this.completedPage = 1;
+    this.updatePagination();
   }
 
   // --- Lifecycle Hooks ---

@@ -8,6 +8,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { CompletionService } from '../../core/services/completion.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { PaginationService } from '../../core/services/pagination.service';
 import { isOptionalDateValid, MAX_DATE_VALUE, MIN_DATE_VALUE } from '../../shared/utils/date.utils';
 
 @Component({
@@ -25,6 +26,7 @@ export class GoalsComponent implements OnInit {
   showDateErrorModal = false;
   undoProgressMap: { [id: string]: number } = {};
   pageSize = 10;
+  readonly pageSizeOptions: readonly number[];
   currentPage = 1;
   pagedGoals: Goal[] = [];
   searchTerm = '';
@@ -44,14 +46,24 @@ export class GoalsComponent implements OnInit {
     public completionService: CompletionService,
     private storageSyncService: StorageSyncService,
     private themeService: ThemeService,
+    private paginationService: PaginationService,
   ) {
+    this.pageSizeOptions = this.paginationService.options;
+    this.pageSize = this.paginationService.getPageSize();
     this.storageSyncService
-      .onKeys(['goals'])
+      .onKeys(['goals', 'pageSize'])
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
+        this.pageSize = this.paginationService.getPageSize();
         this.goals = this.goalService.getAll();
         this.filterList();
       });
+  }
+
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = this.paginationService.setPageSize(newSize);
+    this.currentPage = 1;
+    this.filterList();
   }
 
   // --- Lifecycle Hooks ---

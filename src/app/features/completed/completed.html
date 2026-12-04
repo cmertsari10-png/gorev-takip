@@ -20,6 +20,21 @@
       class="search-input"
     />
   </div>
+  <label
+    class="page-size-selector"
+    style="
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    "
+  >
+    <span>Sayfa başına:</span>
+    <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+      <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+    </select>
+  </label>
 </div>
 
 <p

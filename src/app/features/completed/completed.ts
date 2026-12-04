@@ -12,6 +12,7 @@ import { GoalService } from '../../core/services/goal.service';
 import { HabitService } from '../../core/services/habit.service';
 import { FrequencyService } from '../../core/services/frequency.service';
 import { StorageSyncService } from '../../core/services/storage-sync.service';
+import { PaginationService } from '../../core/services/pagination.service';
 import { Category } from '../../core/models/category.model';
 import { Priority } from '../../core/models/priority.model';
 import {
@@ -48,6 +49,7 @@ export class CompletedTasksComponent implements OnInit {
   showDateErrorModal = false;
 
   pageSize = 10;
+  readonly pageSizeOptions: readonly number[];
   tasksPage = 1;
   goalsPage = 1;
   habitsPage = 1;
@@ -74,11 +76,25 @@ export class CompletedTasksComponent implements OnInit {
     private habitService: HabitService,
     private frequencyService: FrequencyService,
     private storageSyncService: StorageSyncService,
+    private paginationService: PaginationService,
   ) {
+    this.pageSizeOptions = this.paginationService.options;
+    this.pageSize = this.paginationService.getPageSize();
     this.storageSyncService
-      .onKeys(['tasks', 'habits', 'goals', 'categories', 'priorities', 'frequencies'])
+      .onKeys(['tasks', 'habits', 'goals', 'categories', 'priorities', 'frequencies', 'pageSize'])
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.load());
+      .subscribe(() => {
+        this.pageSize = this.paginationService.getPageSize();
+        this.load();
+      });
+  }
+
+  onPageSizeChange(newSize: number): void {
+    this.pageSize = this.paginationService.setPageSize(newSize);
+    this.tasksPage = 1;
+    this.goalsPage = 1;
+    this.habitsPage = 1;
+    this.updatePagination();
   }
 
   // --- Lifecycle Hooks ---
