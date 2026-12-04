@@ -107,7 +107,7 @@
     height: 18px;
     border-radius: 50%;
     background: #ffffff; /* İçi beyaz */
-    border: 3px solid var(--focus-border, #0abab5); /* Kenarı renkli */
+    border: 3px solid var(--focus-border, #49a27b); /* Kenarı renkli */
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(10, 130, 126, 0.25);
     transition: transform 0.1s ease;
@@ -123,7 +123,7 @@
     height: 18px;
     border-radius: 50%;
     background: #ffffff;
-    border: 3px solid var(--focus-border, #0abab5);
+    border: 3px solid var(--focus-border, #49a27b);
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(10, 130, 126, 0.25);
     transition: transform 0.1s ease;

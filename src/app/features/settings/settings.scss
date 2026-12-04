@@ -52,7 +52,7 @@
     }
 
     &.active {
-      background: var(--focus-border, #0abab5);
+      background: var(--focus-border, #49a27b);
       color: #ffffff !important;
 
       .material-symbols-rounded {
@@ -412,7 +412,7 @@
   }
 
   input:checked + .slider {
-    background: linear-gradient(135deg, #0abab5, #0f766e);
+    background: linear-gradient(135deg, #49a27b, #2d6f53);
   }
 
   input:checked + .slider::before {

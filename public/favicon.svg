@@ -10,7 +10,7 @@
       <stop offset="100%" stop-color="#e65100" stop-opacity="0.45" />
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="#0abab5" />
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#49a27b" />
   <!-- Banana stem -->
   <path
     d="M44 13 C46 11, 50 11, 51 14 C51 16, 48 18, 46 19 Z"

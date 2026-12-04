@@ -1,20 +1,20 @@
 :root {
-  --bg-color: #f3fbfa;
-  --text-color: #163033;
-  --text-secondary: #537074;
+  --bg-color: #f4faf7;
+  --text-color: #182e24;
+  --text-secondary: #536e61;
   --card-bg: #ffffff;
-  --nav-bg: #0abab5;
-  --border-color: #cde8e6;
+  --nav-bg: #49a27b;
+  --border-color: #cfe4da;
   --input-bg: #ffffff;
-  --shadow-color: rgba(10, 130, 126, 0.09);
-  --list-border: #e5f4f3;
-  --list-bg-hover: #e8f8f7;
-  --focus-border: #0abab5;
+  --shadow-color: rgba(73, 162, 123, 0.11);
+  --list-border: #e6f2ec;
+  --list-bg-hover: #ebf6f1;
+  --focus-border: #49a27b;
   --upcoming-bg: #fffbe6;
   --upcoming-border: #f5c84c;
   --upcoming-title: #b87a00;
-  --today-bg: #e6f9f5;
-  --today-border: #6bd4c8;
+  --today-bg: #e8f7f0;
+  --today-border: #7bc4a3;
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -23,8 +23,8 @@
 
   color-scheme: light;
   --scrollbar-track-color: var(--bg-color);
-  --scrollbar-thumb-color: #81d8d0;
-  --scrollbar-thumb-hover-color: #0abab5;
+  --scrollbar-thumb-color: #96cbb3;
+  --scrollbar-thumb-hover-color: #49a27b;
 }
 
 body.dark-theme {
@@ -160,7 +160,7 @@ select {
   &:focus {
     outline: none;
     border-color: var(--focus-border);
-    box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
+    box-shadow: 0 0 0 3px rgba(73, 162, 123, 0.18);
   }
 }
 
@@ -325,7 +325,7 @@ select {
 
       &:focus {
         border-color: var(--focus-border);
-        box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
+        box-shadow: 0 0 0 3px rgba(73, 162, 123, 0.18);
         outline: none;
       }
     }
@@ -408,7 +408,7 @@ select {
   button {
     padding: 7px 16px;
     border-radius: var(--radius-pill, 999px);
-    background: var(--nav-bg, #0abab5);
+    background: var(--nav-bg, #49a27b);
     color: white;
     font-weight: 500;
     border: none;
@@ -450,8 +450,8 @@ select {
     box-shadow 0.2s;
 
   &:focus {
-    border-color: var(--focus-border, #0abab5);
-    box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
+    border-color: var(--focus-border, #49a27b);
+    box-shadow: 0 0 0 3px rgba(73, 162, 123, 0.18);
   }
 }
 
@@ -521,7 +521,7 @@ select {
 
     &:focus {
       border-color: var(--focus-border);
-      box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
+      box-shadow: 0 0 0 3px rgba(73, 162, 123, 0.18);
     }
   }
 
@@ -540,7 +540,7 @@ select {
 
     &:focus {
       border-color: var(--focus-border);
-      box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.16);
+      box-shadow: 0 0 0 3px rgba(73, 162, 123, 0.18);
     }
   }
 }
